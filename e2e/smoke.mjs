@@ -1,0 +1,76 @@
+// Clicks through the built app on a phone and a computer. Needs `npm run build` first.
+// Usage: PLAYWRIGHT=<path to playwright> node e2e/smoke.mjs [screenshot folder]
+import { createRequire } from 'node:module';
+import { preview } from 'vite';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
+const shots = process.argv[2];
+const server = await preview({ preview: { port: 4173 }, logLevel: 'error' });
+const url = 'http://localhost:4173/';
+const browser = await chromium.launch();
+const errors = [];
+async function open(width, height, options = {}) {
+  const page = await (await browser.newContext({ viewport: { width, height }, ...options })).newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  const shot = async (name) => { await page.waitForTimeout(450); if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`); };
+  return { page, shot };
+}
+async function phone() {
+  const { page, shot } = await open(390, 800, { hasTouch: true, isMobile: true });
+  await page.goto(url); await page.waitForSelector('.idea'); await shot('p1-home');
+  const first = await page.textContent('.idea h2'); await page.click('text=Another idea'); assert.notEqual(await page.textContent('.idea h2'), first);
+  await page.locator('.shelf').first().scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 420)); await shot('p2-shelves');
+  const y = await page.evaluate(() => scrollY);
+  await page.locator('.shelf').first().locator('.card a').first().click(); await page.waitForSelector('.hero'); assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.click('[aria-label=Back]'); await page.waitForSelector('.idea'); await page.waitForTimeout(200);
+  assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 40, 'keeps its place');
+  await page.click('.tabbar >> text=Find'); await page.waitForSelector('.count'); assert.equal(await page.textContent('.count b'), '114');
+  await page.click('.slide >> text=No tomatoes'); assert.equal(await page.textContent('.count b'), '101'); await shot('p3-find');
+  await page.click('.note'); assert.equal(await page.textContent('.count b'), '114');
+  await page.click('.filterbtn'); await page.fill('#ingredient-search', 'cuketa'); await page.locator('.found button', { hasText: /^With$/ }).first().click();
+  await page.locator('.sheet button', { hasText: /^Vegetarian$/ }).click(); await shot('p4-filters');
+  await page.locator('.sheet footer .solid').click(); assert.ok(+(await page.textContent('.count b')) > 4); await shot('p5-results');
+  await page.goto(url + '#halloumi-couscous'); await page.waitForSelector('.hero'); await shot('p6-recipe');
+  await page.click('.hero .plain'); await shot('p7-health'); await page.keyboard.press('Escape');
+  await page.click('.hero .heart'); await page.click('[aria-label="More portions"]'); assert.match(await page.textContent('.ing'), /265 g/);
+  await page.locator('.ing').scrollIntoViewIfNeeded(); await shot('p8-ingredients');
+  await page.click('.modes >> text=Two tabs'); await page.locator('.tabs >> text=Method').click(); await page.waitForTimeout(600); await shot('p9-tabs');
+  await page.click('.modes >> text=Step by step'); await page.waitForSelector('.cook'); await shot('p10-start');
+  await page.click('.cook-nav .solid'); await page.waitForTimeout(500); await page.click('.page:nth-child(2) .timerbtn'); await shot('p11-step');
+  await page.click('.cook-nav .solid'); await page.waitForTimeout(500); await shot('p12-step');
+  for (let i = 0; i < 4; i++) { await page.waitForTimeout(500); await page.click('.cook-nav .solid'); }
+  await page.waitForSelector('.cook', { state: 'detached' }); assert.equal(await page.locator('.timers button').count(), 1);
+  await page.goto(url + '#saved'); await page.waitForSelector('.card'); assert.equal(await page.locator('.card').count(), 1); await shot('p13-saved');
+  await page.reload(); await page.waitForSelector('.card'); assert.equal(await page.locator('.card').count(), 1);
+}
+async function direct() {
+  const { page, shot } = await open(360, 640, { colorScheme: 'dark' });
+  await page.goto(url + '#chilli-con-carne-cook'); await page.waitForSelector('.cook'); await page.keyboard.press('ArrowRight'); await shot('s1-cook');
+  await page.keyboard.press('Escape'); await page.waitForSelector('.cook', { state: 'detached' }); await shot('s2-dark');
+  await page.click('[aria-label=Back]'); await page.waitForSelector('.idea'); await shot('s3-home');
+  await page.goto(url + '#nothing-here'); await page.waitForSelector('.empty');
+}
+async function computer() {
+  const { page, shot } = await open(1360, 860);
+  await page.goto(url); await page.waitForSelector('.idea'); await shot('d1-home');
+  await page.goto(url + '#all'); await page.waitForSelector('.card'); await shot('d2-find'); await page.click('.filterbtn'); await shot('d3-filters'); await page.keyboard.press('Escape');
+  await page.goto(url + '#carbonara'); await page.waitForSelector('.hero'); await shot('d4-recipe');
+  await page.goto(url + '#pancakes-cook'); await page.waitForSelector('.cook'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(500); await shot('d5-cook');
+}
+async function everyRecipe() {
+  const { page } = await open(360, 700);
+  await page.goto(url); await page.waitForSelector('.idea');
+  const ids = await page.evaluate(async () => (await (await fetch('./data/recipes.json')).json()).map((r) => r.id));
+  for (const id of ids) {
+    await page.evaluate((h) => { location.hash = h; }, id + '-cook'); await page.waitForSelector(`.cook`); await page.waitForTimeout(15);
+    const bad = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth > innerWidth, title: [...document.querySelectorAll('h1,h2')].some((h) => h.scrollWidth > h.clientWidth + 1) }));
+    if (bad.wide || bad.title) errors.push(`${id} too wide ${JSON.stringify(bad)}`);
+    await page.evaluate(() => { location.hash = 'saved'; }); await page.waitForSelector('.cook', { state: 'detached' });
+  }
+}
+const outcome = await Promise.allSettled([phone(), direct(), computer(), everyRecipe()]);
+await browser.close(); await server.close();
+for (const o of outcome) if (o.status === 'rejected') errors.push(o.reason.message);
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+console.log('All screens work.'); process.exit(0);

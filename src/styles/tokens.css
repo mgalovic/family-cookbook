@@ -1,0 +1,38 @@
+/* Everything that makes up the look. A new design direction replaces this file. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #131312);
+  --ink: light-dark(#141413, #f4f3ef);
+  --soft: light-dark(#66645f, #a9a7a0);
+  --line: light-dark(#e3e1dc, #33322f);
+  --on-colour: #141413;
+
+  --display: "Darker Grotesque", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --display-weight: 900;
+  --display-tracking: -0.025em;
+  --display-leading: 0.86;
+  --text: "Hanken Grotesk Variable", system-ui, -apple-system, sans-serif;
+
+  --radius: 16px;
+  --pill: 99px;
+  --rule: 1.5px;
+
+  --winner: #1b8a49;
+  --very-good: #1e8a4c;
+  --good: #7db843;
+  --medium: #f2b705;
+  --sometimes: #e8812b;
+  --treat: #c8452f;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* One colour per section of the book. */
+.c-pasta { --c: #ffc629; }
+.c-couscous { --c: #a9dc74; }
+.c-potatoes { --c: #ff9f52; }
+.c-fish { --c: #8fd6ec; }
+.c-bread { --c: #ffa9b9; }
+.c-soups { --c: #ff8264; }
+.c-stews { --c: #7fdcc0; }
+.c-sweet { --c: #bba9f7; }

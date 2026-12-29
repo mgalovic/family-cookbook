@@ -1,0 +1,26 @@
+import '@fontsource/darker-grotesque/latin-900.css';
+import '@fontsource/darker-grotesque/latin-ext-900.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import './styles/tokens.css';
+import './styles/app.css';
+import { render } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { Empty, TabBar, Timers } from './parts';
+import { byId, go, load, recipes, route } from './store';
+import { Find, GroupView, Home, Saved } from './views/browse';
+import { CookView, RecipeView } from './views/recipe';
+
+function App() {
+  const [failed, setFailed] = useState(false);
+  const start = () => { setFailed(false); load().catch(() => setFailed(true)); };
+  useEffect(start, []);
+  const at = route.value, cooking = at.endsWith('-cook'), r = byId.value.get(cooking ? at.slice(0, -5) : at);
+  useEffect(() => { document.title = r ? r.title : 'Family cookbook'; }, [r]);
+  if (failed) return <Empty title="The recipes didn’t load"><p>Check your connection and try again.</p><button class="solid" onClick={start}>Try again</button></Empty>;
+  if (!recipes.value.length) return <p class="wrap loading">Opening the cookbook…</p>;
+  const page = r ? <RecipeView r={r} />
+    : at === 'all' ? <Find /> : at === 'saved' ? <Saved /> : at.startsWith('group-') ? <GroupView id={at.slice(6)} />
+    : at === 'home' ? <Home /> : <Empty title="This recipe isn’t in the book"><button class="solid" onClick={() => go('home')}>Back to the start</button></Empty>;
+  return <>{page}{r && cooking ? <CookView r={r} /> : <Timers />}<TabBar at={r ? '' : at} /></>;
+}
+render(<App />, document.getElementById('app')!);
