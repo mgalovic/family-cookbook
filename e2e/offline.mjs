@@ -14,9 +14,11 @@ await page.waitForFunction(async () => (await navigator.serviceWorker.ready).act
 const manifest = await page.evaluate(async () => { const l = document.querySelector('link[rel=manifest]').href, m = await (await fetch(l)).json(); return Promise.all(m.icons.map(async (i) => (await fetch(new URL(i.src, l))).status)); });
 assert.deepEqual(manifest, [200, 200, 200]);
 await page.click('.idea .heart, .card .heart >> nth=0');
-await server.close(); await page.context().setOffline(true);
+await server.close(); await page.context().setOffline(true); page.setDefaultTimeout(8000);
 await page.goto('about:blank'); await page.goto(url + '#chia-mango'); await page.waitForSelector('.hero');
-assert.ok(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('20px "Bodoni Moda Variable"'); }));
+await page.waitForTimeout(500);
+const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status !== 'unloaded').map((f) => `${f.family} ${f.status}`));
+assert.ok(fonts.length >= 2 && fonts.every((f) => f.endsWith(' loaded')), fonts.join());
 await page.goto(url + '#saved'); await page.waitForSelector('.card');
 await browser.close();
 assert.deepEqual(errors, []);
