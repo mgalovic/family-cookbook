@@ -26,3 +26,7 @@ function App() {
   return <>{page}{r && cooking ? <CookView r={r} /> : <Timers />}<TabBar at={r ? '' : at} /></>;
 }
 render(<App />, document.getElementById('app')!);
+
+// On the website the app also works offline. Previews inside another page are left alone.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window) addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* works online without it */ }); });
+void navigator.storage?.persist?.().catch(() => false);
