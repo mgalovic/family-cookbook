@@ -257,6 +257,11 @@ main > .small { padding-block: 36px 24px; max-width: none; }
 .part > .link { margin-top: 24px; }
 .pick-group { display: grid; gap: 10px; }
 .pick-group h3 { font-size: 24px; padding: 0; }
+.meal { display: flex; gap: 22px; }
+.meal button { font-weight: 600; font-size: 17px; color: var(--soft); border-bottom: 2px solid transparent; }
+.meal [aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+.slot { display: grid; gap: 8px; }
+.slot > .link { justify-self: start; }
 .plan-tabs { padding-top: 0; }
 .plan-tabs button { font-size: clamp(26px, 7vw, 34px); }
 .week { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 18px 6px; max-width: 720px; }
@@ -273,7 +278,8 @@ main > .small { padding-block: 36px 24px; max-width: none; }
 .day-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; color: var(--soft); }
 .day-empty p { margin-right: auto; }
 .day-empty .link { color: var(--ink); }
-.plan-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 20px 56px; }
+.plan-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 10px 22px; }
+.days { padding-bottom: 40px; }
 .rows li { border-bottom: 1px solid var(--line); }
 .row { width: 100%; display: grid; grid-template-columns: 60px 1fr auto; gap: 14px; align-items: center; text-align: left; padding: 9px 0; }
 .row b, .row small { display: block; }

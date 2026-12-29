@@ -56,6 +56,22 @@ describe('the plan', () => {
     expect(plan['2026-12-29']).toBeUndefined();
     expect(P.leftovers(plan, '2026-12-29', byId)).toBe(big);
   });
+  it('keeps weekday breakfasts the same, and follows one already chosen', () => {
+    const plan = P.fillWeek(recipes, {}, days.slice(0, 7), byId, 'breakfast');
+    expect(Object.keys(plan).length).toBe(5);
+    expect(new Set(Object.values(plan).map((d) => d.id)).size).toBe(1);
+    const r = byId.get(plan['2026-12-28'].id)!;
+    expect(r.meal).toBe('breakfast'); expect(r.tags).toContain('weekday'); expect(r.seasons).toContain('winter');
+    const chosen = P.fillWeek(recipes, { '2026-12-30': { id: 'chia-mango', serves: 3 } }, days.slice(0, 7), byId, 'breakfast');
+    expect(Object.values(chosen).every((d) => d.id === 'chia-mango')).toBe(true);
+  });
+  it('shows a dish that lasts three mornings on the next two', () => {
+    const plan = { '2026-12-28': { id: 'birchermuesli-engadine', serves: 6 } };
+    expect([1, 2, 3].map((n) => P.leftovers(plan, P.addDays('2026-12-28', n), byId)?.id)).toEqual(['birchermuesli-engadine', 'birchermuesli-engadine', undefined]);
+  });
+  it('never suggests a breakfast for the evening', () => {
+    expect(Object.values(P.fillWeek(recipes, {}, days, byId)).every((d) => byId.get(d.id)!.meal === 'dinner')).toBe(true);
+  });
   it('offers another dinner each turn', () => {
     expect(new Set([0, 1, 2, 3, 4].map((t) => P.suggest(recipes, {}, '2026-12-29', t)!.id)).size).toBe(5);
   });

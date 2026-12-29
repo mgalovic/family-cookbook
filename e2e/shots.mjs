@@ -8,7 +8,7 @@ const out = process.argv[2]; mkdirSync(out, { recursive: true });
 const server = await preview({ preview: { port: 4174 }, logLevel: 'error' });
 const browser = await chromium.launch(), bad = [];
 const url = 'http://localhost:4174/';
-const pages = { home: ['home', '.idea'], shelf: ['home', '.idea'], find: ['all', '.card'], filters: ['all', '.card'], group: ['group-vegan', '.card'], recipe: ['halloumi-couscous', '.hero'], method: ['halloumi-couscous', '.hero'], health: ['halloumi-couscous', '.hero'], tabs: ['carbonara', '.hero'], start: ['halloumi-couscous-cook', '.cook'], cook: ['halloumi-couscous-cook', '.cook'], settings: ['settings', 'main'], kitchen0: ['kitchen', '.top'], kitchen: ['kitchen', '.top'], pick: ['kitchen', '.top'], plan0: ['plan', '.days'], plan: ['plan', '.days'], choose: ['plan', '.days'], shopping: ['shopping', '.shop'], shopping2: ['shopping', '.shop'], evening: ['chilli-con-carne', '.hero'] };
+const pages = { home: ['home', '.idea'], shelf: ['home', '.idea'], find: ['all', '.card'], filters: ['all', '.card'], group: ['group-vegan', '.card'], recipe: ['halloumi-couscous', '.hero'], method: ['halloumi-couscous', '.hero'], health: ['halloumi-couscous', '.hero'], tabs: ['carbonara', '.hero'], start: ['halloumi-couscous-cook', '.cook'], cook: ['halloumi-couscous-cook', '.cook'], settings: ['settings', 'main'], kitchen0: ['kitchen', '.top'], kitchen: ['kitchen', '.top'], pick: ['kitchen', '.top'], plan0: ['plan', '.days'], plan: ['plan', '.days'], choose: ['plan', '.days'], shopping: ['shopping', '.shop'], shopping2: ['shopping', '.shop'], evening: ['chilli-con-carne', '.hero'], bhome: ['home', '.idea'], bshelf: ['home', '.idea'], bfind: ['all', '.card'], bfilters: ['all', '.card'], brecipe: ['yoghurt-muesli-fruit', '.hero'], bcook: ['scrambled-eggs-cook', '.cook'], bgroup: ['group-evening-before', '.card'], bkitchen: ['kitchen', '.top'] };
 async function run(width, height, dark) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'light' : 'dark', reducedMotion: 'reduce' });
   // The device asks for the opposite, to prove that only the setting counts.
@@ -21,7 +21,9 @@ async function run(width, height, dark) {
     await page.goto('about:blank'); await page.goto(url + '#' + hash); await page.waitForSelector(wait);
     if (name === 'filters') { await page.click('.slide >> text=Vegetarian'); await page.click('.filterbtn'); }
     if (name === 'health') await page.click('.hero .plain');
-    if (name === 'shelf') await page.evaluate(() => scrollTo(0, 900));
+    if (name === 'bhome') await page.click('.meal >> text=Breakfast');
+    if (name === 'bfilters') await page.click('.filterbtn');
+    if (name === 'shelf' || name === 'bshelf') await page.evaluate(() => scrollTo(0, 900));
     if (name === 'method') await page.evaluate(() => document.querySelector('.steps').scrollIntoView());
     if (name === 'tabs') await page.click('.modes >> text=Two tabs');
     if (name === 'kitchen') {
@@ -30,11 +32,11 @@ async function run(width, height, dark) {
       await page.click('dialog footer .solid');
     }
     if (name === 'pick') await page.click('.top .solid');
-    if (name === 'plan') { await page.click('.plan-foot .solid'); await page.evaluate(() => scrollTo(0, 0)); }
+    if (name === 'plan') { await page.click('text=Fill weekday breakfasts'); await page.click('text=Fill weekday dinners'); await page.evaluate(() => scrollTo(0, 0)); }
     if (name === 'choose') await page.click('.day-empty .link');
     if (name === 'shopping2') { await page.click('.tick >> nth=1'); await page.fill('#own', 'Candles'); await page.keyboard.press('Enter'); await page.click('.have summary'); await page.evaluate(() => scrollTo(0, 1e5)); }
     if (name === 'evening') await page.click('.hero .line');
-    if (name === 'cook') { await page.waitForTimeout(200); await page.keyboard.press('ArrowRight'); }
+    if (name === 'cook' || name === 'bcook') { await page.waitForTimeout(200); await page.keyboard.press('ArrowRight'); }
     await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600); await fits(name);
     await page.screenshot({ path: `${out}/${name}-${tag}.png` });
   }

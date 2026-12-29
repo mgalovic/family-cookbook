@@ -1,4 +1,4 @@
-import type { HealthLevel, Ingredient, Recipe, RecipeIngredient, Season } from './types';
+import type { HealthLevel, Ingredient, Meal, Recipe, RecipeIngredient, Season } from './types';
 
 /* ---------- amounts ---------- */
 
@@ -123,7 +123,7 @@ export const countFilters = (f: Filters) =>
 
 /* ---------- groups and ideas ---------- */
 
-export interface Group { id: string; title: string; line: string; test: (r: Recipe) => boolean }
+export interface Group { meal?: Meal; id: string; title: string; line: string; test: (r: Recipe) => boolean }
 export const groups: Group[] = [
   { id: 'quick', title: 'Quick eats', line: 'On the table in 15 minutes', test: (r) => totalMinutes(r) <= 15 },
   { id: 'winners', title: 'Healthy winners', line: 'The best scores in the book', test: (r) => r.health.winner },
@@ -140,13 +140,23 @@ export const groups: Group[] = [
   { id: 'cold-days', title: 'Cold days', line: 'Warm bowls for autumn and winter', test: (r) => r.seasons.length < 4 && r.seasons.includes('winter') },
   { id: 'oven', title: 'The oven does it', line: 'Little work, some waiting', test: (r) => r.tags.includes('oven') && r.minutes_work <= 15 },
   { id: 'two-evenings', title: 'Cook once, eat twice', line: 'Enough for a second evening', test: (r) => r.makes_evenings > 1 },
+  { meal: 'breakfast', id: 'weekday-mornings', title: 'Weekday mornings', line: 'Ready before school', test: (r) => r.tags.includes('weekday') },
+  { meal: 'breakfast', id: 'slow-weekends', title: 'Slow weekends', line: 'For when there is time', test: (r) => r.tags.includes('weekend') && !r.tags.includes('weekday') },
+  { meal: 'breakfast', id: 'fruit-bowls', title: 'Bowls with fruit', line: 'Easy to spoon', test: (r) => r.tags.includes('bowl') && r.tags.includes('fruit') },
+  { meal: 'breakfast', id: 'evening-before', title: 'Made the evening before', line: 'Nothing to cook in the morning', test: (r) => r.tags.includes('make-ahead') },
+  { meal: 'breakfast', id: 'savoury-mornings', title: 'Not sweet', line: 'Eggs, bread and vegetables', test: (r) => r.tags.includes('savoury') },
+  { meal: 'breakfast', id: 'best-mornings', title: 'Healthiest breakfasts', line: 'The best scores first', test: (r) => r.health.score >= 70 },
 ];
+const mealOf = (g: Group): Meal => g.meal ?? 'dinner';
+export const inGroup = (g: Group, recipes: Recipe[]) => recipes.filter((r) => r.meal === mealOf(g) && g.test(r));
+export const groupsFor = (meal: Meal, recipes: Recipe[]) => groups.filter((g) => mealOf(g) === meal && inGroup(g, recipes).length > 1);
 
 export const seasonOf = (d: Date): Season => (['winter', 'spring', 'summer', 'autumn'] as const)[Math.floor(((d.getMonth() + 1) % 12) / 3)];
 
 /** A weekday idea for the date; `turn` moves on to the next one without repeats. */
-export function ideaFor(recipes: Recipe[], d: Date, turn: number): Recipe | undefined {
-  const pool = recipes.filter((r) => totalMinutes(r) <= 25 && r.seasons.includes(seasonOf(d)));
+export function ideaFor(recipes: Recipe[], d: Date, turn: number, meal: Meal = 'dinner'): Recipe | undefined {
+  const kind = [0, 6].includes(d.getDay()) ? 'weekend' : 'weekday';
+  const pool = recipes.filter((r) => r.meal === meal && totalMinutes(r) <= 25 && r.seasons.includes(seasonOf(d)) && (meal === 'dinner' || r.tags.includes(kind)));
   if (!pool.length) return undefined;
   const day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
   let step = 37;

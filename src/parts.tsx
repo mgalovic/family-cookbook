@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { artUrl, dishArt } from './art';
 import { levelLabel, totalMinutes } from './logic';
-import { favourites, filters, go, now, stopTimer, timers, toggleFavourite } from './store';
+import { book, favourites, filters, go, meal, now, recipes, setMeal, stopTimer, timers, toggleFavourite } from './store';
 import type { Recipe } from './types';
 
 const paths = {
@@ -54,7 +54,7 @@ export const Health = ({ r }: { r: Recipe }) => (
     {!r.health.winner && <span class="sr"> of 100, {levelLabel[r.health.level]}</span>}
   </span>
 );
-export const timeText = (r: Recipe) => (r.minutes_wait ? `${r.minutes_work} + ${r.minutes_wait} min` : `${totalMinutes(r)} min`);
+export const timeText = (r: Recipe) => r.tags.includes('make-ahead') && !r.minutes_wait ? `${r.minutes_work} min + overnight` : (r.minutes_wait ? `${r.minutes_work} + ${r.minutes_wait} min` : `${totalMinutes(r)} min`);
 
 export const Heart = ({ r }: { r: Recipe }) => {
   const on = favourites.value.includes(r.id);
@@ -110,6 +110,11 @@ export const Timers = () => timers.value.length === 0 ? null : (
       {t.name} <b>{t.rang ? 'is ready' : clock(t.end - now.value)}</b><Icon name="close" />
     </button>)}
   </div>
+);
+
+/** Switches the page between dinners and breakfasts. */
+export const MealSwitch = () => recipes.value.length === book.value.length ? null : (
+  <div class="meal" role="group" aria-label="Meal">{(['dinner', 'breakfast'] as const).map((m) => <button aria-pressed={meal.value === m} onClick={() => setMeal(m)}>{m === 'dinner' ? 'Dinner' : 'Breakfast'}</button>)}</div>
 );
 
 export const Empty = ({ title, children }: { title: string; children: ComponentChildren }) => <div class="empty wrap"><h2>{title}</h2><div>{children}</div></div>;

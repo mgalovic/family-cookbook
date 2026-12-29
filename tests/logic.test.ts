@@ -64,7 +64,7 @@ describe('search and filters', () => {
 });
 
 describe('groups and ideas', () => {
-  it('fills every group', () => { for (const g of L.groups) expect(recipes.filter(g.test).length, g.id).toBeGreaterThan(1); });
+  it('fills every group', () => { for (const g of L.groups) expect(L.inGroup(g, recipes).length, g.id).toBeGreaterThan(1); });
   it('ids never clash with routes', () => {
     const ids = [...recipes.map((r) => r.id)];
     expect(new Set(ids).size).toBe(ids.length);

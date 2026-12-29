@@ -14,8 +14,10 @@ export interface Nutrition {
   sugar_added_g: number; sugar_total_g: number; salt_g: number; nutri_score: string;
   processed: 'none' | 'some' | 'high'; processed_share: number; estimated: boolean;
 }
+export type Meal = 'dinner' | 'breakfast';
 export interface Recipe {
-  id: string; title: string; subtitle: string | null; category: string;
+  /** For breakfasts, `makes_evenings` is the number of mornings it lasts. */
+  id: string; meal: Meal; title: string; subtitle: string | null; category: string;
   minutes_work: number; minutes_wait: number; serves: number; makes_evenings: number;
   ingredients: RecipeIngredient[]; steps: Step[]; seasons: Season[]; tags: string[]; diet: string[];
   tomato: Tomato; tomato_note: string | null; difficulty: 1 | 2 | 3; mess: 1 | 2 | 3;

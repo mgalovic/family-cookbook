@@ -158,5 +158,19 @@
 {"id":"bay-leaf","name":"Bay leaf","name_sk":"bobkový list","section":"Cupboard","pantry":true,"contains_tomato":false},
 {"id":"oregano","name":"Dried oregano","name_sk":"oregano","section":"Cupboard","pantry":true,"contains_tomato":false},
 {"id":"nutmeg","name":"Nutmeg","name_sk":"muškátový orech","section":"Cupboard","pantry":true,"contains_tomato":false},
-{"id":"vanilla-sugar","name":"Vanilla sugar","name_sk":"vanilkový cukor","section":"Cupboard","pantry":true,"contains_tomato":false}
+{"id":"vanilla-sugar","name":"Vanilla sugar","name_sk":"vanilkový cukor","section":"Cupboard","pantry":true,"contains_tomato":false},
+{"id":"muesli","name":"Müsli without added sugar","name_sk":"müsli bez cukru","section":"Dry goods and tins","pantry":false,"contains_tomato":false},
+{"id":"skyr","name":"Plain skyr","name_sk":"skyr","section":"Dairy and eggs","pantry":false,"contains_tomato":false},
+{"id":"cottage-cheese","name":"Cottage cheese","name_sk":"cottage cheese","section":"Dairy and eggs","pantry":false,"contains_tomato":false},
+{"id":"chia","name":"Chia seeds","name_sk":"chia semienka","section":"Dry goods and tins","pantry":false,"contains_tomato":false},
+{"id":"mango","name":"Mango","name_sk":"mango","section":"Fruit and vegetables","pantry":false,"contains_tomato":false},
+{"id":"peanut-butter","name":"Smooth peanut butter (100% peanuts)","name_sk":"arašidové maslo","section":"Dry goods and tins","pantry":false,"contains_tomato":false},
+{"id":"cocoa","name":"Unsweetened cocoa","name_sk":"kakao","section":"Cupboard","pantry":true,"contains_tomato":false},
+{"id":"cinnamon","name":"Cinnamon","name_sk":"škorica","section":"Cupboard","pantry":true,"contains_tomato":false},
+{"id":"wheat-biscuits","name":"Wholegrain wheat biscuits (such as Weetabix)","name_sk":"celozrnné pšeničné sušienky","section":"Dry goods and tins","pantry":false,"contains_tomato":false},
+{"id":"zopf","name":"Zopf","name_sk":"vianočka (Zopf)","section":"Bread","pantry":false,"contains_tomato":false},
+{"id":"jam","name":"Jam","name_sk":"lekvár","section":"Cupboard","pantry":false,"contains_tomato":false},
+{"id":"salami","name":"Salami","name_sk":"saláma","section":"Meat and fish","pantry":false,"contains_tomato":false},
+{"id":"baking-powder","name":"Baking powder","name_sk":"prášok do pečiva","section":"Cupboard","pantry":true,"contains_tomato":false},
+{"id":"chives","name":"Chives","name_sk":"pažítka","section":"Fruit and vegetables","pantry":false,"contains_tomato":false}
 ]

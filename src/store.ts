@@ -1,7 +1,7 @@
 import { computed, effect, signal } from '@preact/signals';
 import { buildIndex, countFilters, matches, noFilters, sortRecipes, type Filters, type Index, type Sort } from './logic';
 import { dayKey, shoppingItems, upcoming, type Dinner, type Plan } from './planning';
-import type { Ingredient, Recipe } from './types';
+import type { Ingredient, Meal, Recipe } from './types';
 
 /* Saved on this device only. Shared favourites follow with the login. */
 const KEY = 'cookbook:';
@@ -35,7 +35,12 @@ export const sort = signal<Sort>('mixed');
 export const setFilters = (f: Partial<Filters>) => { filters.value = { ...filters.value, ...f }; };
 export const clearFilters = () => { filters.value = { ...noFilters, text: filters.value.text }; };
 export const activeCount = computed(() => countFilters(filters.value));
-const pass = (f: Filters) => recipes.value.filter((r) => matches(r, f, index));
+/** Dinner or breakfast: which half of the book the pages show. */
+export const meal = saved<Meal>('meal', 'dinner');
+export const setMeal = (m: Meal) => { if (m !== meal.value) { filters.value = noFilters; meal.value = m; } };
+export const book = computed(() => recipes.value.filter((r) => r.meal === meal.value));
+export const noun = (n: number, m: Meal = meal.value) => `${n} ${m}${n === 1 ? '' : 's'}`;
+const pass = (f: Filters) => book.value.filter((r) => matches(r, f, index));
 export const results = computed(() => sortRecipes(pass(filters.value), sort.value));
 /** How many more dishes appear if tomato dishes with a swap are let back in. */
 export const swapExtra = computed(() => {
@@ -64,16 +69,20 @@ export const home = saved<string[]>('home', []);
 export const homeSet = computed(() => new Set(home.value));
 export const toggleHome = (id: string) => { home.value = home.value.includes(id) ? home.value.filter((x) => x !== id) : [...home.value, id]; };
 
-export const plan = saved<Plan>('plan', {});
-/** The plan before the last change to several days, for the undo button. */
-export const planBefore = signal<Plan | null>(null);
-export const setDinner = (day: string, d: Dinner | null) => {
-  const { [day]: _, ...rest } = plan.value;
+export const plans = { dinner: saved<Plan>('plan', {}), breakfast: saved<Plan>('breakfast-plan', {}) };
+export const planned = { dinner: computed(() => upcoming(plans.dinner.value, today.value)), breakfast: computed(() => upcoming(plans.breakfast.value, today.value)) };
+/** Both plans before the last change to several days, for the undo button. */
+export const planBefore = signal<Record<Meal, Plan> | null>(null);
+export const setPlanned = (m: Meal, day: string, d: Dinner | null) => {
+  const { [day]: _, ...rest } = plans[m].value;
   planBefore.value = null;
-  plan.value = upcoming(d ? { ...rest, [day]: d } : rest, today.value);
+  plans[m].value = upcoming(d ? { ...rest, [day]: d } : rest, today.value);
 };
-export const changePlan = (next: Plan) => { planBefore.value = plan.value; plan.value = upcoming(next, today.value); };
-export const dinners = computed(() => upcoming(plan.value, today.value));
+export const changePlans = (next: Record<Meal, Plan>) => {
+  planBefore.value = { dinner: plans.dinner.value, breakfast: plans.breakfast.value };
+  plans.dinner.value = upcoming(next.dinner, today.value); plans.breakfast.value = upcoming(next.breakfast, today.value);
+};
+export const undoPlans = () => { const b = planBefore.value; if (b) { plans.dinner.value = b.dinner; plans.breakfast.value = b.breakfast; planBefore.value = null; } };
 
 export interface OwnItem { id: string; name: string }
 export const ownItems = saved<OwnItem[]>('own-items', []);
@@ -82,7 +91,7 @@ export const inBasket = saved<string[]>('basket', []);
 export const buyAnyway = saved<string[]>('buy-anyway', []);
 export const flip = (list: { value: string[] }, id: string) => { list.value = list.value.includes(id) ? list.value.filter((x) => x !== id) : [...list.value, id]; };
 export const shopping = computed(() => {
-  const all = shoppingItems(Object.values(dinners.value), byId.value, ingredients.value);
+  const all = shoppingItems([...Object.values(planned.breakfast.value), ...Object.values(planned.dinner.value)], byId.value, ingredients.value);
   const atHome = (id: string, pantry: boolean) => (pantry || homeSet.value.has(id)) && !buyAnyway.value.includes(id);
   return { buy: all.filter((i) => !atHome(i.id, i.pantry)), have: all.filter((i) => atHome(i.id, i.pantry)) };
 });

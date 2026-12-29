@@ -137,6 +137,18 @@ add('wraps pita', food(disc('#fbe3b0', '#dba55a', '#d08f43', 62), 124, 3, 90)); 
 add('filled-pasta', food(parcel('#ffe3a0', '#e0b25a', '#f3cc7d'), 48, 0, 28)); add('apricot-dumplings', food(ball('#f6d9a0', '#c08f4a', '#fff1d2', 36), 72, 3, 65)); add('steamed-buns', food(ball('#fff8ea', '#d9c9a8', '#fff', 52), 100, 3, 130));
 add('garlic', food((x, y, a) => pa('M0 14Q-13 10-9-2-4-10 0-16 4-10 9-2 13 10 0 14Z', '#fff', x, y, a) + ln('M-3 10Q-5 0 0-10', '#dcd0e0', 2, x, y, a), 22, 1, 5));
 
+// Breakfast things.
+const zopfSlice: Piece = (x, y, a) => `<g ${at(x, y, a)}>${pa('M-50 20Q-58-8-34-20-22-42 0-30 22-42 34-20 58-8 50 20 40 36 0 34-40 36-50 20Z', SH, 4, 7)}${pa('M-50 20Q-58-8-34-20-22-42 0-30 22-42 34-20 58-8 50 20 40 36 0 34-40 36-50 20Z', '#a9601f')}${pa('M-42 17Q-48-4-28-14-18-33 0-22 18-33 28-14 48-4 42 17 34 28 0 27-34 28-42 17Z', '#fdeab8')}${ln('M-20-10Q-6 2 0 20M20-10Q6 2 0 20', '#ecc983', 3)}</g>`;
+const cluster: Piece = (x, y, a) => el(x + 1, y + 2, 7, 5, '#a8733a', a) + el(x, y, 7, 5, '#e3b36c', a) + el(x - 2, y - 1, 2.5, 1.6, '#f6dba6', a);
+const biscuit: Piece = (x, y, a) => box(x + 3, y + 5, 74, 40, 15, SH, a) + box(x, y, 74, 40, 15, '#a8692e', a) + box(x, y - 1, 70, 35, 13, '#cf9550', a) + `<g ${at(x, y, a)}>${[-11, -3, 5, 12].map((q) => ln(`M-28 ${q}Q-10 ${q - 4} 4 ${q}T28 ${q}`, q % 2 ? '#a8692e' : '#e8bd80', 2.4)).join('')}</g>`;
+add('muesli', food(cluster, 13, 1, 1.6)); add('oats', food(rice('#e9c98d', '#b98a4a'), 13, 1, 1.4));
+add('chia', food(dot('#4a4450', 2.6), 5, 5, 0.3)); add('mango', food(cube('#ffb02e', '#d97a0c', '#ffdc8a', 30, 27), 30, 2, 16));
+add('peanut-butter', food(blob('#c98a45', '#e9bb80'), 34, 4, 16)); add('jam', food(blob('#c2263f', '#f08a98'), 34, 4, 20));
+add('cottage-cheese', food(ball('#fffdf6', '#d6cfba', '#fff', 7), 14, 1, 7)); add('skyr', food(dollop(), 84, 4, 300));
+add('cocoa', food(dot('#6b3d22', 2.4), 5, 5, 0.12)); add('cinnamon', food(dot('#a8662b', 2.4), 5, 5, 0.03));
+add('wheat-biscuits', food(biscuit, 74, 3, 38)); add('zopf', food(zopfSlice, 100, 3, 80));
+add('salami', food(slice('#8f2430', '#d4525c', '#f6c9c4', 23), 46, 3, 9)); add('chives', food((x, y, a) => box(x, y, 14, 4, 2, '#4f9a3c', a), 12, 4, 0.3));
+
 /* ---------- vessels ---------- */
 
 const bubble: Piece = (x, y) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="7" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3"/>`;
@@ -271,9 +283,71 @@ const MADE: Record<string, (r: Recipe) => string> = {
   'baked-potatoes': () => V.plate() + [[150, 160, -20], [235, 245, 15]].map(([x, y, a]) => el(x + 4, y + 8, 78, 52, SH, a) + el(x, y, 78, 52, '#b9823a', a) + el(x, y - 2, 54, 27, '#ffe79a', a) + `<g transform="translate(${x} ${y}) scale(.8)">${dollop()(0, 0, 0)}</g>`).join('') + scatter(F['white-beans'], 9, { cx: 285, cy: 135, r: 48 }, 4) + scatter(F['spring-onion'], 18, { cx: 195, cy: 200, r: 80 }, 6),
 };
 
+/** Toppings on bread, shown on a plate when finished and on a board while spreading. */
+const two = (draw: (x: number, y: number, a: number, k: number) => string) => draw(142, 165, -10, 0) + draw(240, 232, 8, 1);
+const slices = (x: number, y: number) => ({ cx: x, cy: y, r: 36 });
+const toast = (top: string, light: string, more: (x: number, y: number, a: number) => string) => two((x, y, a) => bread('#d9a86a', '#8a4d1e', '#a8713a')(x, y, a) + topped(top, light)(x, y, a) + more(x, y, a));
+const side = (id: string, n: number, k = 0) => scatter(F[id], n, k ? { cx: 128, cy: 292, r: 44 } : { cx: 288, cy: 122, r: 48 }, 4);
+const TOASTS: Record<string, () => string> = {
+  'bread-butter-jam': () => two((x, y, a, k) => zopfSlice(x, y, a) + (k ? pa('M-34 14Q-38-2-22-10-10-24 4-15 20-24 28-8 38 0 32 14 10 24-34 14Z', '#c2263f', x, y, a) + el(x - 10, y - 2, 9, 4, '#f08a98', a) : pa('M-34 14Q-38-2-22-10-10-24 4-15 20-24 28-8 38 0 32 14 10 24-34 14Z', '#ffe27a', x, y, a) + el(x - 10, y - 2, 9, 4, '#fff6c4', a))) + side('fruit', 6),
+  'peanut-banana-toast': () => toast('#c98a45', '#e9bb80', (x, y) => scatter(F.banana, 5, slices(x, y), 3)) + side('banana', 3),
+  'ricotta-berry-toast': () => toast('#fffdf6', '#fff', (x, y) => scatter(F.berries, 7, slices(x, y), 3)) + side('berries', 5),
+  'cream-cheese-cucumber-bread': () => toast('#fffdf6', '#fff', (x, y) => scatter(F.cucumber, 4, slices(x, y), 3)) + side('fruit', 6),
+  'cottage-cheese-bread': () => toast('#fffdf6', '#fff', (x, y) => scatter(F['cottage-cheese'], 16, slices(x, y), 3) + scatter(F.chives, 8, slices(x, y), 6)) + side('pepper', 7),
+  'avocado-toast': () => toast('#b9d45e', '#e2ee9e', (x, y) => scatter(F.avocado, 2, slices(x, y), 3)) + side('cucumber', 5),
+  'egg-spread-bread': () => toast('#ffe58a', '#fff6cf', (x, y) => scatter(food(cube('#fff', '#ddd5bd', '#fff', 13, 11), 13, 1, 1), 9, slices(x, y), 3) + scatter(F.chives, 10, slices(x, y), 6)) + side('radishes', 7),
+};
+const muffin = (top: string, light: string, bits: string, n: number): Piece => (x, y) => el(x + 4, y + 7, 47, 47, SH) + el(x, y, 47, 47, '#b9702a') + el(x, y - 1, 42, 42, top) + el(x - 13, y - 14, 13, 9, light) + scatter(F[bits], n, { cx: x, cy: y, r: 32 }, n + x);
+const three = (p: Piece) => p(145, 150, 0) + p(255, 185, 0) + p(168, 262, 0);
+const stack = (x: number, y: number) => disc('#e9b04e', '#a9661a', '#ffdf97', 62)(x, y, 1);
+Object.assign(MADE, {
+  ...Object.fromEntries(Object.entries(TOASTS).map(([id, draw]) => [id, () => V.plate() + draw()])),
+  'fruit-cheese-plate': () => V.board() + scatter(F['cheese-slices'], 4, { cx: 130, cy: 140, r: 62 }, 4) + scatter(F.apple, 6, { cx: 270, cy: 135, r: 62 }, 2) + scatter(F.cucumber, 6, { cx: 125, cy: 265, r: 58 }, 5) + F['wholegrain-bread'].draw(225, 245, 12) + scatter(F.berries, 7, { cx: 320, cy: 265, r: 44 }, 4),
+  'weekend-bakery-spread': () => V.board() + zopfSlice(115, 125, -8) + F.bread.draw(225, 140, 10) + scatter(F.salami, 4, { cx: 320, cy: 130, r: 46 }, 4) + eggHalf(105, 220, 20) + eggHalf(165, 275, -30) + scatter(F['cheese-slices'], 3, { cx: 240, cy: 255, r: 44 }, 3) + scatter(F.radishes, 5, { cx: 322, cy: 270, r: 44 }, 4) + scatter(F.avocado, 2, { cx: 310, cy: 205, r: 30 }, 4),
+  'scrambled-eggs': () => V.plate() + F['wholegrain-bread'].draw(155, 165, -10) + scatter(food(blob('#ffd94f', '#fff0a0'), 34, 3, 1), 18, { cx: 215, cy: 225, r: 92 }, 4) + side('cucumber', 5) + side('pepper', 4, 1),
+  'boiled-eggs-fingers': () => V.plate() + eggHalf(135, 145, 10) + eggHalf(215, 125, -30) + [0, 1, 2, 3].map((k) => cube('#d9a86a', '#8a4d1e', '#f0cc98', 104, 24)(165, 208 + k * 30, -6)).join('') + scatter(F['veg-sticks'], 6, { cx: 288, cy: 215, r: 58 }, 4),
+  'egg-muffins': () => V.plate() + three(muffin('#ffd565', '#fff0b0', 'frozen-peas', 7)) + scatter(F.pepper, 4, { cx: 275, cy: 290, r: 44 }, 5),
+  'banana-muffins': () => V.plate() + three(muffin('#dda55a', '#f6d49a', 'berries', 4)) + scatter(F.banana, 3, { cx: 278, cy: 285, r: 36 }, 5),
+  'banana-pancakes': () => V.plate() + stack(150, 165) + stack(225, 215) + stack(150, 262) + F.yoghurt.draw(285, 135, 0) + scatter(F.berries, 9, { cx: 230, cy: 235, r: 80 }, 3),
+  'french-toast': () => V.plate() + two((x, y, a) => bread('#efb95a', '#a9661a', '#d0903a')(x, y, a)) + scatter(F['cinnamon-sugar'], 60, round, 5) + side('fruit', 6) + side('berries', 5, 1),
+  'baked-oats-berries': () => V.dish('#e0ae62') + scatter(F.oats, 80, { cx: 200, cy: 200, r: 126 }, 4) + scatter(F.berries, 20, { cx: 200, cy: 200, r: 122 }, 6) + scatter(F.banana, 6, { cx: 200, cy: 200, r: 110 }, 9),
+});
+
+/** What fills a breakfast bowl. */
+function creamy(r: Recipe): string {
+  const has = (...x: string[]) => r.ingredients.some((i) => x.includes(i.id));
+  if (has('cocoa')) return '#b07a52';
+  if (r.id === 'smoothie-bowl') return '#cf5a88';
+  if (has('semolina')) return '#fff1c9';
+  if (has('wheat-biscuits')) return '#fdfbf4';
+  if (r.steps.some((s) => s.picture === 'simmer')) return '#f1dfb8';
+  return has('skyr', 'yoghurt', 'greek-yoghurt', 'half-fat-quark', 'cottage-cheese') ? '#fffaf0' : '#f3ebe0';
+}
+const FRUIT = ['banana', 'berries', 'apple', 'pear', 'mango', 'fruit'];
+/** A bowl with the fruit gathered on one side and the crunchy things on the other. */
+function bowlArt(r: Recipe): string {
+  const all = items(r), fruit = all.filter((i) => FRUIT.includes(i.id)), cooked = r.steps.some((s) => s.picture === 'simmer') || r.tags.includes('make-ahead');
+  const grain = all.find((i) => i.id === 'muesli') ?? all.find((i) => i.id === 'oats');
+  let out = V.bowl(creamy(r));
+  if (grain) out += cooked && grain.id === 'oats' ? scatter(F.oats, 60, { ...round, r: 146 }, 5) : scatter(F[grain.id], 46, { cx: 152, cy: 250, r: 76 }, 5);
+  if (r.ingredients.some((i) => i.id === 'cottage-cheese')) out += scatter(F['cottage-cheese'], 60, { ...round, r: 140 }, 4);
+  if (r.ingredients.some((i) => i.id === 'wheat-biscuits')) out += biscuit(150, 240, -20) + biscuit(205, 290, 10) + biscuit(135, 180, 35);
+  if (r.ingredients.some((i) => i.id === 'chia')) out += scatter(F.chia, 200, { ...round, r: 148 }, 6);
+  fruit.forEach((i, k) => {
+    const a = -0.9 + (k - (fruit.length - 1) / 2) * 1.5, f = F[i.id];
+    out += scatter(f, Math.min(fruit.length > 1 ? 7 : 11, Math.max(4, Math.round(i.g / f.per / 1.5))), { cx: 200 + Math.cos(a) * 66, cy: 200 + Math.sin(a) * 66, r: fruit.length > 1 ? 58 : 78 }, hash(i.id));
+  });
+  if (r.ingredients.some((i) => i.id === 'peanut-butter')) out += ln('M0 0Q30-26 58 0T116 0', '#c98a45', 13, 112, 232) + ln('M0 0Q26-20 50 0', '#e9bb80', 3, 122, 228);
+  return out + pieces(all.filter((i) => ['walnuts', 'raisins', 'cinnamon', 'cocoa'].includes(i.id)), round, 1);
+}
+const toaster = box(210, 214, 300, 210, 44, SH) + box(200, 200, 300, 210, 44, '#c9ced2') + box(200, 194, 276, 180, 34, '#e6eaec') + [158, 238].map((y) => box(200, y, 220, 44, 14, '#3a3a3c') + box(200, y, 186, 26, 9, '#8a4d1e') + box(200, y - 2, 180, 20, 7, '#d9a86a')).join('') + box(358, 200, 22, 60, 9, '#3a3a3c');
+const muffinTin = (c: string, bits: Item[]) => box(208, 214, 372, 268, 30, SH) + box(200, 200, 372, 268, 30, '#4a4d52') + [90, 200, 310].flatMap((x) => [138, 262].map((y) => el(x, y, 48, 48, '#2a2a2d') + el(x, y + 2, 42, 42, c) + pieces(bits, { cx: x, cy: y, r: 34 }, 0.06, 2))).join('');
+
 /** The finished dish, seen from above. */
 export function dishArt(r: Recipe): string {
   if (MADE[r.id]) return MADE[r.id](r);
+  if (r.category === 'Bowls') return bowlArt(r);
+  if (r.id === 'homemade-muesli') return V.bowl('#fffaf0') + scatter(F.muesli, 90, { cx: 165, cy: 235, r: 100 }, 5) + scatter(F.raisins, 9, { cx: 165, cy: 235, r: 80 }, 3) + scatter(F.fruit, 8, { cx: 258, cy: 145, r: 66 }, 4);
   const ids = r.ingredients.map((i) => i.id);
   if (SOUP[r.id]) {
     const smooth = ['pumpkin-soup', 'red-lentil-soup', 'pea-soup', 'broccoli-soup', 'leek-potato-soup'].includes(r.id);
@@ -305,17 +379,31 @@ export function stepArt(r: Recipe, index: number): string {
   const list = (ids: string[]): Item[] => [...new Set(ids)].filter((id) => F[id] || STRANDS[id]).map((id) => ({ id, g: grams.get(id) ?? 20 }));
   const own = list(s.uses.filter((id) => !['butter', 'garlic', 'lemon'].includes(id) || s.uses.length === 1));
   const now = own.some((i) => i.id !== 'butter') ? own : [...list(before).slice(-4), ...own];
-  const wet = sauce(s.picture === 'toss' ? [...before, ...s.uses] : s.uses.length ? s.uses : before);
+  const early = r.meal === 'breakfast';
+  const wet = early ? creamy(r) : sauce(s.picture === 'toss' ? [...before, ...s.uses] : s.uses.length ? s.uses : before);
   const dry = now.filter((i) => !STRANDS[i.id]);
   const inPan: Spot = { cx: 190, cy: 190, r: 124 };
   const noodles = now.find((i) => STRANDS[i.id]);
   const fill = (spot: Spot, share = 0.8) => (noodles ? strands(...STRANDS[noodles.id], spot.cx, spot.cy, spot.r) : '') + pieces(dry, spot, share);
+  if (early) {
+    if (s.picture === 'bake' && r.category === 'Bread and toast') return toaster;
+    if (s.picture === 'spread' && TOASTS[r.id]) return V.board() + TOASTS[r.id]();
+    if (s.picture === 'soak' && r.tags.includes('make-ahead')) return dishArt(r);
+    if (s.picture === 'fry') {
+      const c = { cx: 190, cy: 190, r: 112 };
+      if (r.id === 'scrambled-eggs') return V.pan() + scatter(food(blob('#ffd94f', '#fff0a0'), 34, 3, 1), 24, c, 4);
+      if (r.id === 'banana-pancakes') return V.pan() + stack(135, 145) + stack(245, 170) + stack(165, 252);
+      if (r.id === 'french-toast') return V.pan() + [[140, 160, -10], [235, 225, 8]].map(([x, y, q]) => bread('#efb95a', '#a9661a', '#d0903a')(x, y, q)).join('');
+    }
+    if (s.picture === 'scoop') return r.id === 'baked-oats-berries' ? dishArt(r) : muffinTin(r.id === 'egg-muffins' ? '#ffd565' : '#e6bd7c', dry.filter((i) => ['frozen-peas', 'pepper', 'berries'].includes(i.id)));
+  }
   switch (s.picture) {
     case 'serve': return dishArt(r);
     case 'fry': return V.pan(wet ?? undefined) + (now.length === 1 && now[0].id === 'egg' && !wet ? eggFried(140, 150, 10) + eggFried(240, 160, 80) + eggFried(190, 245, 200) : fill(inPan));
     case 'simmer': return V.pot(SOUP[r.id] ?? wet ?? '#f6e3b4') + fill(round, 0.6) + scatter(food(bubble, 14, 5, 1), 10, round, 2);
     case 'boil': return V.pot() + (s.uses.length === 1 && s.uses[0] === 'egg' ? [[150, 150, 20], [245, 165, -30], [165, 250, 70], [250, 255, 10]].map(([x, y, a]) => shell(x, y, a)).join('') : fill(round, 0.7)) + scatter(food(bubble, 14, 5, 1), 12, round, 2);
-    case 'soak': return V.bowl(BED[now[0]?.id]?.[0] ?? '#bfe3ee') + fill({ ...round, r: 140 }, 1) + steam;
+    case 'soak': if (early) return V.dish('#ffe394') + fill({ cx: 200, cy: 200, r: 130 }, 1);
+      return V.bowl(BED[now[0]?.id]?.[0] ?? '#bfe3ee') + fill({ ...round, r: 140 }, 1) + steam;
     case 'mix': case 'toss': return V.bowl(wet ?? '#f1efe8', '#fff') + fill(round, 0.7) + (s.picture === 'mix' ? spoon : '');
     case 'whisk': return V.bowl('#ffe394', '#3a3a3c') + swirl('#fff4c8') + whisk;
     case 'scoop': return V.bowl(wet ?? '#f2b67a') + fill(round, 0.6) + spoon;

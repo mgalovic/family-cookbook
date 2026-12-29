@@ -1,5 +1,5 @@
 import { formatQty, mix, seasonOf, totalMinutes } from './logic';
-import type { Ingredient, Recipe } from './types';
+import type { Ingredient, Meal, Recipe } from './types';
 
 /* ---------- what is at home ---------- */
 
@@ -30,41 +30,58 @@ export const dayName = (k: string, today: string) =>
   k === today ? 'Today' : k === addDays(today, 1) ? 'Tomorrow' : fromKey(k).toLocaleDateString('en-GB', { weekday: 'long' });
 export const dayDate = (k: string) => fromKey(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
-/* ---------- the plan: one dinner a day ---------- */
+/* ---------- the plan: one dinner and one breakfast a day ---------- */
 
 export interface Dinner { id: string; serves: number }
 export type Plan = Record<string, Dinner>;
 export const upcoming = (plan: Plan, today: string): Plan => Object.fromEntries(Object.entries(plan).filter(([k]) => k >= today).sort(([a], [b]) => (a < b ? -1 : 1)));
 
-/** The dish still left from the evening before, if it was cooked for two. */
+/** The dish still left from an earlier day, if it was made for several. */
 export function leftovers(plan: Plan, day: string, byId: ReadonlyMap<string, Recipe>): Recipe | undefined {
-  const r = byId.get(plan[addDays(day, -1)]?.id ?? '');
-  return !plan[day] && r && r.makes_evenings > 1 ? r : undefined;
+  if (plan[day]) return undefined;
+  for (let n = 1; n < 4; n++) {
+    const d = plan[addDays(day, -n)];
+    if (d) { const r = byId.get(d.id); return r && r.makes_evenings > n ? r : undefined; }
+  }
+  return undefined;
 }
 
-/** Picks a quick, in-season dinner for a day that differs from its neighbours. `turn` moves to the next choice. */
-export function suggest(recipes: Recipe[], plan: Plan, day: string, turn = 0): Recipe | undefined {
+/** Picks a quick, in-season dish for a day that differs from its neighbours. `turn` moves to the next choice. */
+export function suggest(recipes: Recipe[], plan: Plan, day: string, turn = 0, meal: Meal = 'dinner'): Recipe | undefined {
+  const all = recipes.filter((r) => r.meal === meal);
   const near = [-3, -2, -1, 1, 2, 3].map((n) => plan[addDays(day, n)]?.id);
-  const taken = new Set(Object.values(plan).map((d) => d.id));
-  const kinds = new Set(recipes.filter((r) => near.includes(r.id)).map((r) => r.category));
-  const treats = recipes.some((r) => near.includes(r.id) && r.health.score < 45);
-  const fits = (r: Recipe) => !taken.has(r.id) && r.seasons.includes(seasonOf(fromKey(day))) && totalMinutes(r) <= 25;
+  // A breakfast may come back after a few days, a dinner is planned once.
+  const taken = new Set(meal === 'dinner' ? Object.values(plan).map((d) => d.id) : near);
+  const kinds = new Set(all.filter((r) => near.includes(r.id)).map((r) => r.category));
+  const treats = all.some((r) => near.includes(r.id) && r.health.score < 45);
+  const season = seasonOf(fromKey(day)), kind = isWeekend(day) ? 'weekend' : 'weekday';
+  const fits = (r: Recipe) => !taken.has(r.id) && r.seasons.includes(season) && totalMinutes(r) <= 25 && (meal === 'dinner' || r.tags.includes(kind));
   const pools = [
-    (r: Recipe) => fits(r) && !kinds.has(r.category) && (!treats || r.health.score >= 45),
+    (r: Recipe) => fits(r) && (meal === 'breakfast' || !kinds.has(r.category)) && (!treats || r.health.score >= 45),
     fits,
     (r: Recipe) => !taken.has(r.id),
-  ].map((f) => recipes.filter(f));
+  ].map((f) => all.filter(f));
   const pool = mix(pools.find((p) => p.length) ?? []);
   if (!pool.length) return undefined;
   const d = fromKey(day);
-  return pool[(d.getDate() * 13 + d.getMonth() * 31 + turn * 7) % pool.length];
+  let step = 7;
+  while (pool.length > 1 && pool.length % step === 0) step += 4;
+  return pool[(d.getDate() * 13 + d.getMonth() * 31 + turn * step) % pool.length];
 }
-/** Fills the empty weekdays among `days`; weekends and leftover evenings stay free. */
-export function fillWeek(recipes: Recipe[], plan: Plan, days: string[], byId: ReadonlyMap<string, Recipe>): Plan {
+/** The same dish on every weekday among `days`. */
+export const repeat = (plan: Plan, days: string[], d: Dinner): Plan => ({ ...plan, ...Object.fromEntries(days.filter((k) => !isWeekend(k)).map((k) => [k, d])) });
+
+/** Fills the empty weekdays among `days`; weekends and leftover days stay free. Dinners vary, breakfast stays the same. */
+export function fillWeek(recipes: Recipe[], plan: Plan, days: string[], byId: ReadonlyMap<string, Recipe>, meal: Meal = 'dinner'): Plan {
   const next = { ...plan };
+  if (meal === 'breakfast') {
+    const free = days.filter((k) => !next[k] && !isWeekend(k));
+    const r = byId.get(days.map((k) => next[k]?.id).find((id, i) => id && !isWeekend(days[i])) ?? '') ?? (free[0] && suggest(recipes, next, free[0], 0, meal));
+    return r ? repeat(next, free, { id: r.id, serves: r.serves }) : next;
+  }
   for (const k of days) {
     if (next[k] || isWeekend(k) || leftovers(next, k, byId)) continue;
-    const r = suggest(recipes, next, k);
+    const r = suggest(recipes, next, k, 0, meal);
     if (r) next[k] = { id: r.id, serves: r.serves };
   }
   return next;
@@ -82,7 +99,7 @@ const counted: [string, string, string][] = [
 ];
 const nouns = new Map(counted.flatMap(([one, many, ids]) => ids.split(' ').map((id) => [id, [one, many]] as const)));
 const byWeight = new Set(['fondue-mix']);
-const bunch = new Set(['basil', 'dill', 'mint', 'parsley']);
+const bunch = new Set(['basil', 'chives', 'dill', 'mint', 'parsley']);
 
 const weight = (g: number, unit: string) => {
   const v = Math.ceil(g / 10 - 0.01) * 10;
