@@ -4,6 +4,7 @@ A phone-first recipe app for simple family dinners. Preact, TypeScript and Vite;
 
 - `public/data/` holds the recipes. Refresh them with `npm run data -- <folder>`; never edit them by hand.
 - `src/logic.ts` has amounts, search, filters, groups and the daily idea. Tests are in `tests/`.
+- `src/planning.ts` matches recipes to what is at home, plans dinners by day and adds up the shopping list.
 - `src/art.ts` draws every dish and step from its ingredients. A recipe with an `image` shows the photo instead.
 - `src/styles/tokens.css` is the look: colours and type, light and dark. `npm run shots -- <folder>` takes pictures of every screen and checks that text fits.
 

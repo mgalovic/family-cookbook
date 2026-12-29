@@ -68,7 +68,7 @@ describe('groups and ideas', () => {
   it('ids never clash with routes', () => {
     const ids = [...recipes.map((r) => r.id)];
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.some((i) => /^(home|all|saved)$|^group-|-cook$/.test(i))).toBe(false);
+    expect(ids.some((i) => /^(home|all|saved|kitchen|plan|shopping|settings)$|^group-|-cook$/.test(i))).toBe(false);
   });
   it('knows the seasons', () => {
     expect(L.seasonOf(new Date(2026, 11, 29))).toBe('winter');

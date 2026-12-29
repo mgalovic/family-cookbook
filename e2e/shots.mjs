@@ -8,7 +8,7 @@ const out = process.argv[2]; mkdirSync(out, { recursive: true });
 const server = await preview({ preview: { port: 4174 }, logLevel: 'error' });
 const browser = await chromium.launch(), bad = [];
 const url = 'http://localhost:4174/';
-const pages = { home: ['home', '.idea'], shelf: ['home', '.idea'], find: ['all', '.card'], filters: ['all', '.card'], group: ['group-vegan', '.card'], recipe: ['halloumi-couscous', '.hero'], method: ['halloumi-couscous', '.hero'], health: ['halloumi-couscous', '.hero'], tabs: ['carbonara', '.hero'], start: ['halloumi-couscous-cook', '.cook'], cook: ['halloumi-couscous-cook', '.cook'], settings: ['settings', 'main'] };
+const pages = { home: ['home', '.idea'], shelf: ['home', '.idea'], find: ['all', '.card'], filters: ['all', '.card'], group: ['group-vegan', '.card'], recipe: ['halloumi-couscous', '.hero'], method: ['halloumi-couscous', '.hero'], health: ['halloumi-couscous', '.hero'], tabs: ['carbonara', '.hero'], start: ['halloumi-couscous-cook', '.cook'], cook: ['halloumi-couscous-cook', '.cook'], settings: ['settings', 'main'], kitchen0: ['kitchen', '.top'], kitchen: ['kitchen', '.top'], pick: ['kitchen', '.top'], plan0: ['plan', '.days'], plan: ['plan', '.days'], choose: ['plan', '.days'], shopping: ['shopping', '.shop'], shopping2: ['shopping', '.shop'], evening: ['chilli-con-carne', '.hero'] };
 async function run(width, height, dark) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'light' : 'dark', reducedMotion: 'reduce' });
   // The device asks for the opposite, to prove that only the setting counts.
@@ -24,6 +24,16 @@ async function run(width, height, dark) {
     if (name === 'shelf') await page.evaluate(() => scrollTo(0, 900));
     if (name === 'method') await page.evaluate(() => document.querySelector('.steps').scrollIntoView());
     if (name === 'tabs') await page.click('.modes >> text=Two tabs');
+    if (name === 'kitchen') {
+      await page.click('.top .solid');
+      for (const t of ['Eggs', 'Bread', 'Carrots', 'Frozen peas', 'Butter', 'Bacon cubes', 'Short pasta', 'Grated cheese']) await page.locator('dialog .chips button', { hasText: new RegExp(`^${t}$`) }).click();
+      await page.click('dialog footer .solid');
+    }
+    if (name === 'pick') await page.click('.top .solid');
+    if (name === 'plan') { await page.click('.plan-foot .solid'); await page.evaluate(() => scrollTo(0, 0)); }
+    if (name === 'choose') await page.click('.day-empty .link');
+    if (name === 'shopping2') { await page.click('.tick >> nth=1'); await page.fill('#own', 'Candles'); await page.keyboard.press('Enter'); await page.click('.have summary'); await page.evaluate(() => scrollTo(0, 1e5)); }
+    if (name === 'evening') await page.click('.hero .line');
     if (name === 'cook') { await page.waitForTimeout(200); await page.keyboard.press('ArrowRight'); }
     await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600); await fits(name);
     await page.screenshot({ path: `${out}/${name}-${tag}.png` });

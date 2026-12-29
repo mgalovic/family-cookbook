@@ -101,7 +101,7 @@ export type Sort = 'mixed' | 'quick' | 'healthy' | 'light' | 'name';
 export const sortLabel: Record<Sort, string> = { mixed: 'Mixed', quick: 'Quickest', healthy: 'Healthiest', light: 'Fewest calories', name: 'A to Z' };
 
 /** Deals the recipes out category by category so neighbours differ. */
-function mix(list: Recipe[]): Recipe[] {
+export function mix(list: Recipe[]): Recipe[] {
   const piles = new Map<string, Recipe[]>();
   for (const r of list) piles.set(r.category, [...(piles.get(r.category) ?? []), r]);
   return list.length < 3 ? list : [...piles.values()]

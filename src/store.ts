@@ -1,5 +1,6 @@
 import { computed, effect, signal } from '@preact/signals';
 import { buildIndex, countFilters, matches, noFilters, sortRecipes, type Filters, type Index, type Sort } from './logic';
+import { dayKey, shoppingItems, upcoming, type Dinner, type Plan } from './planning';
 import type { Ingredient, Recipe } from './types';
 
 /* Saved on this device only. Shared favourites follow with the login. */
@@ -55,11 +56,51 @@ effect(() => {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', mode.value === 'dark' ? '#121212' : '#ffffff');
 });
 export const portions = saved<Record<string, number>>('portions', {});
+
+/* ---------- kitchen, plan and shopping ---------- */
+export const today = signal(dayKey(new Date()));
+document.addEventListener('visibilitychange', () => { today.value = dayKey(new Date()); });
+export const home = saved<string[]>('home', []);
+export const homeSet = computed(() => new Set(home.value));
+export const toggleHome = (id: string) => { home.value = home.value.includes(id) ? home.value.filter((x) => x !== id) : [...home.value, id]; };
+
+export const plan = saved<Plan>('plan', {});
+/** The plan before the last change to several days, for the undo button. */
+export const planBefore = signal<Plan | null>(null);
+export const setDinner = (day: string, d: Dinner | null) => {
+  const { [day]: _, ...rest } = plan.value;
+  planBefore.value = null;
+  plan.value = upcoming(d ? { ...rest, [day]: d } : rest, today.value);
+};
+export const changePlan = (next: Plan) => { planBefore.value = plan.value; plan.value = upcoming(next, today.value); };
+export const dinners = computed(() => upcoming(plan.value, today.value));
+
+export interface OwnItem { id: string; name: string }
+export const ownItems = saved<OwnItem[]>('own-items', []);
+export const inBasket = saved<string[]>('basket', []);
+/** Things that count as being at home, but are needed this time. */
+export const buyAnyway = saved<string[]>('buy-anyway', []);
+export const flip = (list: { value: string[] }, id: string) => { list.value = list.value.includes(id) ? list.value.filter((x) => x !== id) : [...list.value, id]; };
+export const shopping = computed(() => {
+  const all = shoppingItems(Object.values(dinners.value), byId.value, ingredients.value);
+  const atHome = (id: string, pantry: boolean) => (pantry || homeSet.value.has(id)) && !buyAnyway.value.includes(id);
+  return { buy: all.filter((i) => !atHome(i.id, i.pantry)), have: all.filter((i) => atHome(i.id, i.pantry)) };
+});
+/** Bought things move into "At home" and leave the list. */
+export function shoppingDone() {
+  const bought = new Set(inBasket.value);
+  const known = shopping.value.buy.filter((i) => bought.has(i.id));
+  home.value = [...new Set([...home.value, ...known.filter((i) => !i.pantry).map((i) => i.id)])];
+  buyAnyway.value = buyAnyway.value.filter((id) => !bought.has(id));
+  ownItems.value = ownItems.value.filter((i) => !bought.has(i.id));
+  inBasket.value = [];
+}
+
 export const ticked = signal<Record<string, boolean>>({});
 export const ideaTurn = signal(0);
 export const cookPage = signal(0);
 
-/* ---------- where we are: #home, #all, #saved, #settings, #group-x, #recipe, #recipe-cook ---------- */
+/* ---------- where we are: #home, #all, #saved, #kitchen, #plan, #shopping, #settings, #group-x, #recipe, #recipe-cook ---------- */
 const read = () => decodeURIComponent(location.hash.slice(1)) || 'home';
 export const route = signal(read());
 const scrolls = new Map<string, number>();
@@ -71,7 +112,7 @@ addEventListener('hashchange', () => {
   const to = read();
   if (to === trail.at(-2)) trail.pop(); else if (to !== trail.at(-1)) trail.push(to);
   route.value = to; last = to;
-  const keeps = /^(home|all|saved|settings|group-.*)$/.test(to) || trail.length > 1 && from(to);
+  const keeps = /^(home|all|saved|kitchen|plan|shopping|settings|group-.*)$/.test(to) || trail.length > 1 && from(to);
   if (!to.endsWith('-cook')) requestAnimationFrame(() => scrollTo({ top: keeps ? scrolls.get(to) ?? 0 : 0, behavior: 'instant' }));
 });
 const closedCook = signal('');

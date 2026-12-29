@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { artUrl, stepArt } from '../art';
 import { ingredientLine, levelLabel, scaleText } from '../logic';
-import { Dish, Heart, Icon, Sheet, Timers, timeText, Winner, Health } from '../parts';
+import { Dish, Heart, Icon, Portions, Sheet, Timers, timeText, Winner, Health } from '../parts';
+import { PlanButton } from './plan';
 import { cookPage, go, goBack, portions, startTimer, ticked, view } from '../store';
 import type { Recipe } from '../types';
 
 const servesOf = (r: Recipe) => portions.value[r.id] ?? r.serves;
 const scaleOf = (r: Recipe) => servesOf(r) / r.serves;
-const show = (n: number) => (n % 1 ? `${Math.floor(n)}½` : `${n}`);
 const difficulty = ['', 'Easy', 'Medium effort', 'Needs attention'];
 const mess = ['', 'Hardly any mess', 'Some mess', 'Messy'];
 
@@ -20,11 +20,7 @@ function Ingredients({ r }: { r: Recipe }) {
     return [...head, <li key={i.id}><button aria-pressed={on} onClick={() => { ticked.value = { ...ticked.value, [key]: !on }; }}><b>{l.amount}</b><span>{l.name}{l.note && <small>{l.note}</small>}</span></button></li>];
   })}</ul>;
 }
-function Portions({ r }: { r: Recipe }) {
-  const n = servesOf(r);
-  const set = (v: number) => { portions.value = { ...portions.value, [r.id]: Math.min(16, Math.max(1, v)) }; };
-  return <div class="portions"><button class="round" aria-label="Fewer portions" onClick={() => set(Math.ceil(n) - 1)}><Icon name="minus" /></button><span aria-live="polite"><b>{show(n)}</b> {n === 1 ? 'portion' : 'portions'}</span><button class="round" aria-label="More portions" onClick={() => set(Math.floor(n) + 1)}><Icon name="plus" /></button></div>;
-}
+const setPortions = (r: Recipe) => (n: number) => { portions.value = { ...portions.value, [r.id]: n }; };
 const TimerButton = ({ r, i }: { r: Recipe; i: number }) => {
   const s = r.steps[i];
   return s.timer_min ? <button class="timerbtn" onClick={() => startTimer(s.title, s.timer_min!)}>Start {s.timer_min} min timer</button> : null;
@@ -70,7 +66,7 @@ export function RecipeView({ r }: { r: Recipe }) {
         <div class="hero-bar"><button class="round" aria-label="Back" onClick={() => goBack('home')}><Icon name="back" /></button><Heart r={r} /></div>
         <div class="txt"><h1>{r.title}</h1>{r.subtitle && <p class="lead">{r.subtitle}</p>}
           <div class="tags"><button class="plain" onClick={() => setHealth(true)} aria-label="Show health details"><Health r={r} /></button><span class="pill">{timeText(r)}</span><span class="pill">{r.nutrition.kcal} kcal</span></div>
-          <p class="facts">{difficulty[r.difficulty]}, {mess[r.mess].toLowerCase()}</p></div>
+          <p class="facts">{difficulty[r.difficulty]}, {mess[r.mess].toLowerCase()}</p><PlanButton r={r} serves={servesOf(r)} /></div>
         <Dish r={r} />
       </div></header>
       <nav class="modes" aria-label="Recipe view"><div class="wrap">
@@ -78,9 +74,9 @@ export function RecipeView({ r }: { r: Recipe }) {
         <button aria-pressed={mode === 'tabs'} onClick={() => { view.value = 'tabs'; }}>Two tabs</button>
         <button onClick={cook}>Step by step</button></div></nav>
       {mode === 'full'
-        ? <div class="wrap full"><section aria-label="Ingredients"><div class="split"><h2>Ingredients</h2><Portions r={r} /></div><Ingredients r={r} /></section><section aria-label="Method"><div class="split"><h2>Method</h2></div><Method r={r} /><button class="solid wide" onClick={cook}>Cook step by step</button><Notes r={r} /></section></div>
+        ? <div class="wrap full"><section aria-label="Ingredients"><div class="split"><h2>Ingredients</h2><Portions n={servesOf(r)} set={setPortions(r)} /></div><Ingredients r={r} /></section><section aria-label="Method"><div class="split"><h2>Method</h2></div><Method r={r} /><button class="solid wide" onClick={cook}>Cook step by step</button><Notes r={r} /></section></div>
         : <div class="wrap"><div class="tabs">{['Ingredients', 'Method'].map((t, i) => <button aria-pressed={tab === i} onClick={() => two.current?.scrollTo({ left: i * two.current.clientWidth, behavior: 'smooth' })}>{t}</button>)}</div>
-          <div class="two" ref={two} tabIndex={0} aria-label="Swipe between ingredients and method" onScroll={(e) => setTab(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}><section><Portions r={r} /><Ingredients r={r} /></section><section><Method r={r} /><button class="solid wide" onClick={cook}>Cook step by step</button><Notes r={r} /></section></div></div>}
+          <div class="two" ref={two} tabIndex={0} aria-label="Swipe between ingredients and method" onScroll={(e) => setTab(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}><section><Portions n={servesOf(r)} set={setPortions(r)} /><Ingredients r={r} /></section><section><Method r={r} /><button class="solid wide" onClick={cook}>Cook step by step</button><Notes r={r} /></section></div></div>}
       <HealthSheet r={r} open={health} close={() => setHealth(false)} />
     </main>
   );
@@ -119,7 +115,7 @@ export function CookView({ r }: { r: Recipe }) {
         <div class="seg" aria-hidden="true">{Array.from({ length: last + 1 }, (_, i) => <i class={i <= page ? 'on' : ''} />)}</div><b aria-live="polite">{page ? `${page} of ${last}` : 'Start'}</b></div>
       <Timers />
       <div class="track" ref={track} tabIndex={0} onScroll={(e) => { const t = e.currentTarget; cookPage.value = Math.max(0, Math.min(last, Math.round(t.scrollLeft / t.clientWidth))); }}>
-        <section class="page first"><div class="say"><h2>Get everything out</h2><Portions r={r} /><Ingredients r={r} /></div></section>
+        <section class="page first"><div class="say"><h2>Get everything out</h2><Portions n={servesOf(r)} set={setPortions(r)} /><Ingredients r={r} /></div></section>
         {r.steps.map((s, i) => <section class="page" key={i}>
           <div class="art"><img src={artUrl(`${r.id}/${i}`, () => stepArt(r, i))} alt="" /></div>
           <div class="say"><h2>{s.title}</h2><p>{s.meanwhile && <b>Meanwhile: </b>}{scaleText(s.text, k)}</p>

@@ -44,6 +44,24 @@ async function phone() {
   await page.goto(url + '#saved'); await page.waitForSelector('.card'); assert.equal(await page.locator('.card').count(), 1); await shot('p13-saved');
   await page.reload(); await page.waitForSelector('.card'); assert.equal(await page.locator('.card').count(), 1);
 }
+async function planning() {
+  const { page, shot } = await open(390, 800, { hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.goto(url + '#halloumi-couscous'); await page.click('.hero .line'); await page.click('.day-row >> nth=1'); await page.waitForSelector('text=Planned: Tomorrow');
+  await page.goto(url + '#plan'); await page.waitForSelector('.dinner'); assert.equal(await page.locator('.dinner').count(), 1);
+  const before = await page.locator('.dinner').count(); await page.click('.plan-foot .solid'); const full = await page.locator('.dinner').count(); assert.ok(full >= 4 && full > before, `${full} dinners`);
+  await page.click('text=Undo'); assert.equal(await page.locator('.dinner').count(), 1);
+  await page.click('.day-empty .link >> nth=0'); await page.fill('#plan-search', 'rosti'); await page.click('dialog .row >> nth=0'); assert.equal(await page.locator('.dinner').count(), 2);
+  await page.click('.day-tools [aria-label="More portions"] >> nth=1'); assert.match(await page.locator('.day-tools').nth(1).textContent(), /4 portions/); await shot('k1-plan');
+  await page.goto(url); await page.waitForSelector('text=Planned for tonight');
+  await page.goto(url + '#shopping'); await page.waitForSelector('.tick'); const things = await page.locator('.tick').count();
+  assert.match(await page.locator('.tick', { hasText: /^Couscous/ }).first().textContent(), /270 g/);
+  await page.fill('#own', 'Candles'); await page.keyboard.press('Enter'); assert.equal(await page.locator('.tick').count(), things + 1);
+  await page.click('text=Copy the list'); await page.waitForSelector('text=Copied'); const text = await page.evaluate(() => navigator.clipboard.readText()); assert.equal(text.split('\n').length, things + 1); assert.ok(text.includes('- [ ] Halloumi, 2 packs') && text.endsWith('- [ ] Candles'), text);
+  await page.locator('.tick', { hasText: /^Halloumi/ }).first().click(); await page.locator('.tick', { hasText: 'Candles' }).click(); await page.click('text=Shopping done'); assert.equal(await page.locator('.tick').count(), things - 1); await shot('k2-shopping');
+  await page.click('.have summary'); await page.locator('.have li', { hasText: /^Halloumi/ }).locator('button').click(); assert.equal(await page.locator('.tick').count(), things);
+  await page.reload(); await page.waitForSelector('.tick'); assert.equal(await page.locator('.tick').count(), things);
+  await page.goto(url + '#kitchen'); await page.waitForSelector('.top .chips'); assert.match(await page.textContent('.top .chips'), /Halloumi/); await shot('k3-kitchen');
+}
 async function direct() {
   const { page, shot } = await open(360, 640, { colorScheme: 'dark' });
   await page.goto(url + '#chilli-con-carne-cook'); await page.waitForSelector('.cook'); await page.keyboard.press('ArrowRight'); await shot('s1-cook');
@@ -74,7 +92,7 @@ async function everyRecipe() {
     await page.evaluate(() => { location.hash = 'saved'; }); await page.waitForSelector('.cook', { state: 'detached' });
   }
 }
-const outcome = await Promise.allSettled([phone(), direct(), computer(), everyRecipe()]);
+const outcome = await Promise.allSettled([phone(), planning(), direct(), computer(), everyRecipe()]);
 await browser.close(); await server.close();
 for (const o of outcome) if (o.status === 'rejected') errors.push(o.reason.message);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

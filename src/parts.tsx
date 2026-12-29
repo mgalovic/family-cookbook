@@ -14,6 +14,9 @@ const paths = {
   close: 'M6 6l12 12M18 6 6 18',
   shuffle: 'M4 7h3c5 0 5 10 10 10h3M4 17h3c1.6 0 2.7-1 3.6-2.4M13.4 9.4C14.3 8 15.4 7 17 7h3M17.5 4 20.5 7l-3 3M17.5 14l3 3-3 3',
   settings: 'M10.2 5.6L10.4 2.8L13.6 2.8L13.8 5.6L15.3 6.3L17.4 4.4L19.6 6.6L17.7 8.7L18.4 10.2L21.2 10.4L21.2 13.6L18.4 13.8L17.7 15.3L19.6 17.4L17.4 19.6L15.3 17.7L13.8 18.4L13.6 21.2L10.4 21.2L10.2 18.4L8.7 17.7L6.6 19.6L4.4 17.4L6.3 15.3L5.6 13.8L2.8 13.6L2.8 10.4L5.6 10.2L6.3 8.7L4.4 6.6L6.6 4.4L8.7 6.3ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  kitchen: 'M6 3h12v18H6ZM6 10h12M9 6v1.500M9 13v3',
+  plan: 'M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4',
+  forward: 'M4 12h15M13 5.500 19.500 12 13 18.500',
   minus: 'M6 12h12', plus: 'M6 12h12M12 6v12', check: 'M5 12.5 10 17.5 19.5 7',
 };
 export const Icon = ({ name, fill }: { name: keyof typeof paths; fill?: boolean }) => (
@@ -58,7 +61,7 @@ export const Heart = ({ r }: { r: Recipe }) => {
   return <button class="round heart" aria-pressed={on} aria-label={`${on ? 'Remove from' : 'Add to'} favourites: ${r.title}`} onClick={() => toggleFavourite(r.id)}><Icon name="heart" fill={on} /></button>;
 };
 
-export function Card({ r }: { r: Recipe }) {
+export function Card({ r, note }: { r: Recipe; note?: string }) {
   const t = filters.value.noTomato && r.tomato !== 'none';
   return (
     <article class="card">
@@ -66,6 +69,7 @@ export function Card({ r }: { r: Recipe }) {
         <span class="plate"><Dish r={r} lazy /></span>
         <h3>{r.title}</h3>
         <span class="tags"><Health r={r} /><span class="pill">{timeText(r)}</span>{t && <span class="pill">{r.tomato === 'split' ? 'White portion' : 'Tomato swap'}</span>}</span>
+        {note && <span class="missing">{note}</span>}
       </a>
       <Heart r={r} />
     </article>
@@ -93,6 +97,12 @@ export function Sheet({ open, onClose, title, children, foot }: { open: boolean;
   );
 }
 
+const show = (n: number) => (n % 1 ? `${Math.floor(n)}½` : `${n}`);
+export const Portions = ({ n, set }: { n: number; set: (n: number) => void }) => {
+  const to = (v: number) => set(Math.min(16, Math.max(1, v)));
+  return <div class="portions"><button class="round" aria-label="Fewer portions" onClick={() => to(Math.ceil(n) - 1)}><Icon name="minus" /></button><span aria-live="polite"><b>{show(n)}</b> {n === 1 ? 'portion' : 'portions'}</span><button class="round" aria-label="More portions" onClick={() => to(Math.floor(n) + 1)}><Icon name="plus" /></button></div>;
+};
+
 const clock = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const Timers = () => timers.value.length === 0 ? null : (
   <div class="timers">
@@ -105,7 +115,7 @@ export const Timers = () => timers.value.length === 0 ? null : (
 export const Empty = ({ title, children }: { title: string; children: ComponentChildren }) => <div class="empty wrap"><h2>{title}</h2><div>{children}</div></div>;
 export const TabBar = ({ at }: { at: string }) => (
   <nav class="tabbar" aria-label="Main">
-    {([['home', 'home', 'Home'], ['all', 'search', 'Find'], ['saved', 'heart', 'Favourites'], ['settings', 'settings', 'Settings']] as const).map(([to, icon, label]) =>
-      <button aria-current={at === to ? 'page' : undefined} onClick={() => go(to)}><Icon name={icon} />{label}</button>)}
+    {([['home', 'home', 'Home'], ['all', 'search', 'Find'], ['kitchen', 'kitchen', 'At home'], ['plan', 'plan', 'Plan'], ['saved', 'heart', 'Favourites'], ['settings', 'settings', 'Settings']] as const).map(([to, icon, label]) =>
+      <button class={to === 'settings' ? 'only-wide' : ''} aria-current={at === to || (at === 'shopping' && to === 'plan') ? 'page' : undefined} onClick={() => go(to)}><Icon name={icon} />{label}</button>)}
   </nav>
 );

@@ -1,28 +1,29 @@
 import { useState } from 'preact/hooks';
 import { fold, groups, ideaFor, levelLabel, levels, noFilters, sortLabel, type Filters, type Sort } from '../logic';
 import { Card, Dish, Empty, Grid, Health, Icon, Sheet, timeText } from '../parts';
-import { activeCount, byId, clearFilters, favourites, filters, go, ideaTurn, ingredients, recipes, results, setFilters, sort, swapExtra } from '../store';
+import { activeCount, byId, clearFilters, dinners, favourites, filters, go, ideaTurn, ingredients, recipes, results, setFilters, sort, swapExtra, today } from '../store';
 import type { Season } from '../types';
 
 export function Home() {
-  const idea = ideaFor(recipes.value, new Date(), ideaTurn.value);
+  const planned = byId.value.get(dinners.value[today.value]?.id ?? '');
+  const idea = planned ?? ideaFor(recipes.value, new Date(), ideaTurn.value);
   return (
     <main>
       <header class="wrap top">
-        <h1>What’s for dinner?</h1>
+        <div class="title-row"><h1>What’s for dinner?</h1><button class="round only-phone" aria-label="Settings" onClick={() => go('settings')}><Icon name="settings" /></button></div>
         <form class="searchbar" role="search" onSubmit={(e) => { e.preventDefault(); go('all'); }}>
           <Icon name="search" />
           <input id="home-search" type="search" placeholder="Dish or ingredient" aria-label="Search dishes and ingredients" enterkeyhint="search"
             onInput={(e) => { const text = e.currentTarget.value; filters.value = { ...noFilters, text }; if (text.length > 1) go('all'); }} />
         </form>
       </header>
-      {idea && <section class="idea" aria-label="Idea for tonight">
+      {idea && <section class="idea" aria-label="Tonight">
         <div class="wrap">
           <div class="txt">
-            <p>An idea for tonight</p>
+            <p>{planned ? 'Planned for tonight' : 'An idea for tonight'}</p>
             <h2><a href={`#${idea.id}`}>{idea.title}</a></h2>
             <span class="tags"><Health r={idea} /><span class="pill">{timeText(idea)}</span></span>
-            <div class="row"><button class="solid" onClick={() => go(idea.id)}>See the recipe</button><button class="line" onClick={() => ideaTurn.value++}><Icon name="shuffle" />Another idea</button></div>
+            <div class="row"><button class="solid" onClick={() => go(idea.id)}>See the recipe</button>{planned ? <button class="line" onClick={() => go('plan')}><Icon name="plan" />See the plan</button> : <button class="line" onClick={() => ideaTurn.value++}><Icon name="shuffle" />Another idea</button>}</div>
           </div>
           <Dish r={idea} />
         </div>
