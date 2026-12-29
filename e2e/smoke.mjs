@@ -55,6 +55,11 @@ async function computer() {
   const { page, shot } = await open(1360, 860);
   await page.goto(url); await page.waitForSelector('.idea'); await shot('d1-home');
   await page.goto(url + '#all'); await page.waitForSelector('.card'); await shot('d2-find'); await page.click('.filterbtn'); await shot('d3-filters'); await page.keyboard.press('Escape');
+  const turn = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).transform);
+  await page.locator('.card').first().hover(); await page.waitForTimeout(700); assert.notEqual(await turn('.plate .dish'), 'none'); assert.equal(await turn('.plate'), 'none', 'the box behind the dish stays still'); await shot('d6-hover');
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'dark' }); assert.equal(await bg(), 'rgb(255, 255, 255)', 'light whatever the device asks for');
+  await page.click('.tabbar >> text=Settings'); await shot('d7-settings'); await page.click('.choice >> text=Dark'); await page.reload(); await page.waitForSelector('.choice'); assert.equal(await bg(), 'rgb(18, 18, 18)', 'dark is remembered'); await page.click('.choice >> text=Light');
   await page.goto(url + '#carbonara'); await page.waitForSelector('.hero'); await shot('d4-recipe');
   await page.goto(url + '#pancakes-cook'); await page.waitForSelector('.cook'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(500); await shot('d5-cook');
 }

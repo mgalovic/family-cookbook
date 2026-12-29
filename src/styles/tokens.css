@@ -1,21 +1,20 @@
-/* Everything that makes up the look. A new design direction replaces this file. */
+/* The Gallery look: white, one red accent, magazine lettering, food shown like objects.
+   Light unless dark is chosen in the settings; the time of day and the device's own theme play no part. */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#fff, #131312);
-  --ink: light-dark(#141413, #f4f3ef);
-  --soft: light-dark(#66645f, #a9a7a0);
-  --line: light-dark(#e3e1dc, #33322f);
-  --on-colour: #141413;
+  color-scheme: light;
+  --bg: light-dark(#fff, #121212);
+  --field: light-dark(#f1f1ef, #1e1e1d);
+  --ink: light-dark(#111, #f5f4f1);
+  --soft: light-dark(#6b6b69, #a3a29e);
+  --line: light-dark(#dededb, #343432);
+  --accent: light-dark(#d92b12, #ff6a4f);
 
-  --display: "Darker Grotesque", "Hanken Grotesk Variable", system-ui, sans-serif;
-  --display-weight: 900;
-  --display-tracking: -0.025em;
-  --display-leading: 0.86;
-  --text: "Hanken Grotesk Variable", system-ui, -apple-system, sans-serif;
-
-  --radius: 16px;
-  --pill: 99px;
-  --rule: 1.5px;
+  --display: "Bodoni Moda Variable", Didot, serif;
+  --display-weight: 500;
+  --display-tracking: -.03em;
+  --display-leading: 1;
+  --text: "Instrument Sans Variable", system-ui, sans-serif;
+  --rule: 1px;
 
   --winner: #1b8a49;
   --very-good: #1e8a4c;
@@ -24,15 +23,4 @@
   --sometimes: #e8812b;
   --treat: #c8452f;
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-
-/* One colour per section of the book. */
-.c-pasta { --c: #ffc629; }
-.c-couscous { --c: #a9dc74; }
-.c-potatoes { --c: #ff9f52; }
-.c-fish { --c: #8fd6ec; }
-.c-bread { --c: #ffa9b9; }
-.c-soups { --c: #ff8264; }
-.c-stews { --c: #7fdcc0; }
-.c-sweet { --c: #bba9f7; }
+:root[data-mode="dark"] { color-scheme: dark; }

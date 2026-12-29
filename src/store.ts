@@ -48,16 +48,18 @@ export const toggleFavourite = (id: string) => {
   favourites.value = f.includes(id) ? f.filter((x) => x !== id) : [id, ...f];
 };
 export const view = saved<'full' | 'tabs'>('view', 'full');
-/* While the look is being chosen, all four stay in the app. */
-export type Look = 'poster' | 'gallery' | 'night' | 'picnic';
-export const look = saved<Look>('look', 'poster');
-effect(() => { document.documentElement.dataset.look = look.value; });
+/** Light unless dark is chosen in the settings; the device's own theme plays no part. */
+export const mode = saved<'light' | 'dark'>('mode', 'light');
+effect(() => {
+  document.documentElement.dataset.mode = mode.value;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', mode.value === 'dark' ? '#121212' : '#ffffff');
+});
 export const portions = saved<Record<string, number>>('portions', {});
 export const ticked = signal<Record<string, boolean>>({});
 export const ideaTurn = signal(0);
 export const cookPage = signal(0);
 
-/* ---------- where we are: #home, #all, #saved, #looks, #group-x, #recipe, #recipe-cook ---------- */
+/* ---------- where we are: #home, #all, #saved, #settings, #group-x, #recipe, #recipe-cook ---------- */
 const read = () => decodeURIComponent(location.hash.slice(1)) || 'home';
 export const route = signal(read());
 const scrolls = new Map<string, number>();
@@ -69,7 +71,7 @@ addEventListener('hashchange', () => {
   const to = read();
   if (to === trail.at(-2)) trail.pop(); else if (to !== trail.at(-1)) trail.push(to);
   route.value = to; last = to;
-  const keeps = /^(home|all|saved|looks|group-.*)$/.test(to) || trail.length > 1 && from(to);
+  const keeps = /^(home|all|saved|settings|group-.*)$/.test(to) || trail.length > 1 && from(to);
   if (!to.endsWith('-cook')) requestAnimationFrame(() => scrollTo({ top: keeps ? scrolls.get(to) ?? 0 : 0, behavior: 'instant' }));
 });
 const closedCook = signal('');
