@@ -83,7 +83,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .shelf-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 14px; }
 .shelf h2 { font-size: 42px; }
 .shelf p { color: var(--soft); padding-top: 6px; }
-.more { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; padding-block: 10px; }
+.more { flex: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; padding-block: 10px; }
 .rail { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; scroll-padding-left: max(16px, calc((100vw - 1240px) / 2)); padding-inline: max(16px, calc((100vw - 1240px) / 2)); }
 .rail .card { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; }
 main > .small { padding-block: 36px 24px; max-width: none; }
@@ -174,7 +174,7 @@ main > .small { padding-block: 36px 24px; max-width: none; }
 .timers button { background: #fff; color: #141413; border-radius: var(--pill); padding: 0 14px 0 18px; font-size: 15.5px; font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 7px; box-shadow: 0 2px 0 rgba(0, 0, 0, .22); }
 .timers .icon { width: 16px; height: 16px; } .timers .rang { background: #c8253a; color: #fff; }
 .cook .timers { padding: 4px 16px 6px; } #app > .timers { position: fixed; left: 16px; right: 16px; bottom: 86px; z-index: 9; }
-.tabbar { position: fixed; inset: auto 0 0; z-index: 10; background: var(--bg); border-top: var(--rule) solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px 10px; }
+.tabbar { position: fixed; inset: auto 0 0; z-index: 10; background: var(--bg); border-top: var(--rule) solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px 10px; }
 .tabbar button { display: grid; justify-items: center; gap: 1px; font-size: 13px; font-weight: 700; color: var(--soft); min-height: 50px; } .tabbar [aria-current] { color: var(--ink); }
 
 @media (min-width: 700px) {

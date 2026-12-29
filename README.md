@@ -5,7 +5,7 @@ A phone-first recipe app for simple family dinners. Preact, TypeScript and Vite;
 - `public/data/` holds the recipes. Refresh them with `npm run data -- <folder>`; never edit them by hand.
 - `src/logic.ts` has amounts, search, filters, groups and the daily idea. Tests are in `tests/`.
 - `src/art.ts` draws every dish and step from its ingredients. A recipe with an `image` shows the photo instead.
-- `src/styles/tokens.css` is the whole look: colours, type and corners.
+- `src/styles/tokens.css` is the Poster look: colours, type and corners. `looks.css` holds three alternatives until one is chosen; `npm run looks` takes their pictures and checks that text fits.
 
 ```
 npm install

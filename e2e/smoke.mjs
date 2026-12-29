@@ -22,7 +22,7 @@ async function phone() {
   const first = await page.textContent('.idea h2'); await page.click('text=Another idea'); assert.notEqual(await page.textContent('.idea h2'), first);
   await page.locator('.shelf').first().scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 420)); await shot('p2-shelves');
   const y = await page.evaluate(() => scrollY);
-  await page.locator('.shelf').first().locator('.card a').first().click(); await page.waitForSelector('.hero'); assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.locator('.shelf').first().locator('.card a').first().click(); await page.waitForSelector('.hero'); await page.waitForFunction(() => scrollY === 0, null, { timeout: 2000 });
   await page.click('[aria-label=Back]'); await page.waitForSelector('.idea'); await page.waitForTimeout(200);
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 40, 'keeps its place');
   await page.click('.tabbar >> text=Find'); await page.waitForSelector('.count'); assert.equal(await page.textContent('.count b'), '114');

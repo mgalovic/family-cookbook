@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { fold, groups, ideaFor, levelLabel, levels, noFilters, sortLabel, type Filters, type Sort } from '../logic';
-import { Card, colourOf, Dish, Empty, Grid, Health, Icon, Sheet, timeText } from '../parts';
+import { Card, colourOf, Dish, Empty, Grid, Health, Icon, longest, Sheet, timeText } from '../parts';
 import { activeCount, byId, clearFilters, favourites, filters, go, ideaTurn, ingredients, recipes, results, setFilters, sort, swapExtra } from '../store';
 import type { Season } from '../types';
 
@@ -20,7 +20,7 @@ export function Home() {
         <div class="wrap">
           <div class="txt">
             <p>An idea for tonight</p>
-            <h2><a href={`#${idea.id}`}>{idea.title}</a></h2>
+            <h2 style={longest(idea.title)}><a href={`#${idea.id}`}>{idea.title}</a></h2>
             <span class="tags"><Health r={idea} /><span class="pill">{timeText(idea)}</span></span>
             <div class="row"><button class="solid" onClick={() => go(idea.id)}>See the recipe</button><button class="line" onClick={() => ideaTurn.value++}><Icon name="shuffle" />Another idea</button></div>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { artUrl, stepArt } from '../art';
 import { ingredientLine, levelLabel, scaleText } from '../logic';
-import { colourOf, Dish, Heart, Icon, Sheet, Timers, timeText, Winner, Health } from '../parts';
+import { colourOf, Dish, Heart, Icon, longest, Sheet, Timers, timeText, Winner, Health } from '../parts';
 import { cookPage, go, goBack, portions, startTimer, ticked, view } from '../store';
 import type { Recipe } from '../types';
 
@@ -68,7 +68,7 @@ export function RecipeView({ r }: { r: Recipe }) {
     <main class={colourOf(r)}>
       <header class="hero"><div class="wrap">
         <div class="hero-bar"><button class="round" aria-label="Back" onClick={() => goBack('home')}><Icon name="back" /></button><Heart r={r} /></div>
-        <div class="txt"><h1>{r.title}</h1>{r.subtitle && <p class="lead">{r.subtitle}</p>}
+        <div class="txt"><h1 style={longest(r.title)}>{r.title}</h1>{r.subtitle && <p class="lead">{r.subtitle}</p>}
           <div class="tags"><button class="plain" onClick={() => setHealth(true)} aria-label="Show health details"><Health r={r} /></button><span class="pill">{timeText(r)}</span><span class="pill">{r.nutrition.kcal} kcal</span></div>
           <p class="facts">{difficulty[r.difficulty]}, {mess[r.mess].toLowerCase()}</p></div>
         <Dish r={r} />
@@ -122,7 +122,7 @@ export function CookView({ r }: { r: Recipe }) {
         <section class="page first"><div class="say"><h2>Get everything out</h2><Portions r={r} /><Ingredients r={r} /></div></section>
         {r.steps.map((s, i) => <section class="page" key={i}>
           <div class="art"><img src={artUrl(`${r.id}/${i}`, () => stepArt(r, i))} alt="" /></div>
-          <div class="say"><h2>{s.title}</h2><p>{s.meanwhile && <b>Meanwhile: </b>}{scaleText(s.text, k)}</p>
+          <div class="say"><h2 style={longest(s.title)}>{s.title}</h2><p>{s.meanwhile && <b>Meanwhile: </b>}{scaleText(s.text, k)}</p>
             <ul class="use">{s.uses.map((u) => r.ingredients.find((x) => x.id === u)).filter((x) => x !== undefined).map((x) => { const l = ingredientLine(x, k); return <li>{l.amount && <b>{l.amount} </b>}{l.name}</li>; })}</ul>
             <TimerButton r={r} i={i} />{i === last - 1 && r.tomato_note && <p class="small">{r.tomato_note}</p>}</div>
         </section>)}
