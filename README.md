@@ -18,4 +18,4 @@ PLAYWRIGHT=<path> npm run e2e   # click through the built app
 
 Every push to `main` tests, builds and publishes the website (`.github/workflows/website.yml`). `src/sw.js` keeps the app on the device for use without a connection. Favourites, plan and shopping list are stored in the browser only.
 
-Nutrition and health values are estimates. No names or private details belong in this repository.
+Nutrition and health values are estimates. No names, private details, keys or passwords belong in this repository; the app needs none.

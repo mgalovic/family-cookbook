@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-import preact from '@preact/preset-vite';
 
 /** Writes dist/sw.js with the list of files to keep on the device. */
 const offline = (): Plugin => ({
@@ -16,5 +15,11 @@ const offline = (): Plugin => ({
   },
 });
 
+/** On the website the browser may load only the app's own files and talk only to the site itself. */
+const policy = (): Plugin => ({
+  name: 'policy', apply: 'build',
+  transformIndexHtml: () => process.env.WEBSITE ? [{ tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy', content: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" } }] : [],
+});
+
 // Relative base: the same build runs on GitHub Pages under /<repo>/ and anywhere else.
-export default defineConfig({ base: './', plugins: [preact(), offline()], build: { target: 'es2022', assetsInlineLimit: 0 } });
+export default defineConfig({ base: './', plugins: [offline(), policy()], build: { target: 'es2022', assetsInlineLimit: 0 } });

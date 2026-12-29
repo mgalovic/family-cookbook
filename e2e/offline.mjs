@@ -1,5 +1,5 @@
 // Opens the built app under a folder address, as on the website, then cuts the connection.
-// Usage after a build: PLAYWRIGHT=<path> node e2e/offline.mjs
+// Usage after `WEBSITE=1 npm run build`: PLAYWRIGHT=<path> node e2e/offline.mjs
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ const server = await preview({ base: '/family-cookbook/', preview: { port: 4175 
 const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
 const url = 'http://localhost:4175/family-cookbook/', errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => m.type() === 'error' && !/ERR_INTERNET|ERR_FAILED/.test(m.text()) && errors.push(m.text()));
 page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
 await page.goto(url); await page.waitForSelector('.idea');
 await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated' && navigator.serviceWorker.controller);
