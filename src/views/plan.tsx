@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
 import { fold, mix, seasonOf } from '../logic';
-import { Dish, Empty, Health, Icon, Portions, Sheet, timeText } from '../parts';
+import { copy, Dish, Empty, Health, Icon, Portions, Sheet, timeText } from '../parts';
 import { addDays, dayDate, dayName, daysFrom, fillWeek, fromKey, isWeekend, leftovers, listText, repeat, sections, suggest, type Item, type Plan } from '../planning';
-import { buyAnyway, byId, changePlans, favourites, flip, go, inBasket, noun, ownItems, planBefore, planned, plans, portions, recipes, setPlanned, shopping, shoppingDone, today, undoPlans } from '../store';
+import { buyAnyway, byId, changePlans, favourites, flip, go, inBasket, mealNoun, noun, ownItems, planBefore, planned, plans, portions, recipes, setPlanned, shopping, shoppingDone, today, undoPlans } from '../store';
 import type { Meal, Recipe } from '../types';
 
 const Tabs = ({ at }: { at: 'plan' | 'shopping' }) => {
@@ -12,7 +12,7 @@ const Tabs = ({ at }: { at: 'plan' | 'shopping' }) => {
 const servesOf = (r: Recipe) => portions.value[r.id] ?? r.serves;
 
 interface Slot { day: string; meal: Meal }
-const when = (m: Meal) => (m === 'dinner' ? 'evening' : 'morning');
+const when = (m: Meal) => ({ dinner: 'evening', breakfast: 'morning', baking: 'day' }[m]);
 
 function PickSheet({ slot, close }: { slot: Slot | null; close: () => void }) {
   const [q, setQ] = useState('');
@@ -40,10 +40,10 @@ function MealSlot({ day: k, meal, choose, days }: Slot & { choose: () => void; d
   return (
     <div class="slot">
       <a class="dinner" href={`#${r.id}`}><span class="plate"><Dish r={r} lazy /></span><span><h3>{r.title}</h3><span class="tags"><Health r={r} /><span class="pill">{timeText(r)}</span></span></span></a>
-      <div class="day-tools"><Portions n={d.serves} set={(serves) => setPlanned(meal, k, { ...d, serves })} />
+      <div class="day-tools"><Portions n={d.serves} batch={r.meal === 'baking' ? r.serves : undefined} set={(serves) => setPlanned(meal, k, { ...d, serves })} />
         <button class="round" aria-label={`Another ${meal} instead of ${r.title}`} onClick={other}><Icon name="shuffle" /></button>
         <button class="round" aria-label={`Remove ${r.title}`} onClick={() => setPlanned(meal, k, null)}><Icon name="close" /></button></div>
-      {meal === 'breakfast' && !isWeekend(k) && days.some((x) => !isWeekend(x) && plan[x]?.id !== r.id) && <button class="link" onClick={() => changePlans({ dinner: plans.dinner.value, breakfast: repeat(plan, days, d) })}>Same on all weekdays</button>}
+      {meal === 'breakfast' && !isWeekend(k) && days.some((x) => !isWeekend(x) && plan[x]?.id !== r.id) && <button class="link" onClick={() => changePlans({ breakfast: repeat(plan, days, d) })}>Same on all weekdays</button>}
     </div>
   );
 }
@@ -52,9 +52,8 @@ export function PlanView() {
   const [week, setWeek] = useState(0);
   const [slot, setSlot] = useState<Slot | null>(null);
   const meals: Meal[] = recipes.value.some((r) => r.meal === 'breakfast') ? ['breakfast', 'dinner'] : ['dinner'];
-  const days = daysFrom(addDays(today.value, week * 7), 7), any = days.some((k) => meals.some((m) => plans[m].value[k]));
-  const now = () => ({ dinner: plans.dinner.value, breakfast: plans.breakfast.value });
-  const fill = (m: Meal) => changePlans({ ...now(), [m]: fillWeek(recipes.value, plans[m].value, days, byId.value, m) });
+  const days = daysFrom(addDays(today.value, week * 7), 7), any = days.some((k) => [...meals, 'baking' as const].some((m) => plans[m].value[k]));
+  const fill = (m: Meal) => changePlans({ [m]: fillWeek(recipes.value, plans[m].value, days, byId.value, m) });
   const without = (p: Plan) => Object.fromEntries(Object.entries(p).filter(([k]) => !days.includes(k)));
   return (
     <main>
@@ -63,8 +62,8 @@ export function PlanView() {
       <div class="wrap">
         <div class="week"><button class="round" aria-label="Earlier days" disabled={!week} onClick={() => setWeek(week - 1)}><Icon name="back" /></button><p aria-live="polite">{dayDate(days[0])} to {dayDate(days[6])}</p><button class="round" aria-label="Later days" onClick={() => setWeek(week + 1)}><Icon name="forward" /></button></div>
         <div class="plan-foot">{meals.map((m) => <button class="line" onClick={() => fill(m)}>Fill weekday {m}s</button>)}
-          {planBefore.value ? <button class="link" onClick={undoPlans}>Undo</button> : any && <button class="link" onClick={() => changePlans({ dinner: without(plans.dinner.value), breakfast: without(plans.breakfast.value) })}>Clear these days</button>}</div>
-        <ul class="days">{days.map((k) => <li key={k}><h2>{dayName(k, today.value)} <span>{dayDate(k)}</span></h2>{meals.map((m) => <MealSlot key={m} day={k} meal={m} days={days} choose={() => setSlot({ day: k, meal: m })} />)}</li>)}</ul>
+          {planBefore.value ? <button class="link" onClick={undoPlans}>Undo</button> : any && <button class="link" onClick={() => changePlans({ dinner: without(plans.dinner.value), breakfast: without(plans.breakfast.value), baking: without(plans.baking.value) })}>Clear these days</button>}</div>
+        <ul class="days">{days.map((k) => <li key={k}><h2>{dayName(k, today.value)} <span>{dayDate(k)}</span></h2>{meals.map((m) => <MealSlot key={m} day={k} meal={m} days={days} choose={() => setSlot({ day: k, meal: m })} />)}{plans.baking.value[k] && <MealSlot day={k} meal="baking" days={days} choose={() => setSlot({ day: k, meal: 'baking' })} />}</li>)}</ul>
       </div>
       <PickSheet slot={slot} close={() => setSlot(null)} />
     </main>
@@ -76,21 +75,12 @@ export function PlanButton({ r, serves }: { r: Recipe; serves: number }) {
   const [open, setOpen] = useState(false);
   const m = r.meal, plan = planned[m].value, on = Object.keys(plan).find((k) => plan[k].id === r.id);
   return <>
-    <button class="line" onClick={() => setOpen(true)}><Icon name={on ? 'check' : 'plan'} />{on ? `Planned: ${dayName(on, today.value)}` : `Plan this ${m}`}</button>
+    <button class="line" onClick={() => setOpen(true)}><Icon name={on ? 'check' : 'plan'} />{on ? `Planned: ${dayName(on, today.value)}` : `Plan this ${mealNoun[m]}`}</button>
     <Sheet open={open} onClose={() => setOpen(false)} title={`Which ${when(m)}?`}>
       <ul class="rows">{daysFrom(today.value, 14).map((k) => { const there = byId.value.get(plan[k]?.id ?? ''), same = there?.id === r.id; return (
-        <li key={k}><button class="row day-row" onClick={() => { setPlanned(m, k, same ? null : { id: r.id, serves }); if (!same) setOpen(false); }}><span><b>{dayName(k, today.value)}, {dayDate(k)}</b><small>{same ? `This ${m}, tap to remove` : there ? `Replaces ${there.title}` : 'Free'}</small></span>{same && <Icon name="check" />}</button></li>); })}</ul>
+        <li key={k}><button class="row day-row" onClick={() => { setPlanned(m, k, same ? null : { id: r.id, serves }); if (!same) setOpen(false); }}><span><b>{dayName(k, today.value)}, {dayDate(k)}</b><small>{same ? `This ${mealNoun[m]}, tap to remove` : there ? `Replaces ${there.title}` : 'Free'}</small></span>{same && <Icon name="check" />}</button></li>); })}</ul>
     </Sheet>
   </>;
-}
-
-async function copy(text: string): Promise<boolean> {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* blocked in some frames */ }
-  const t = document.createElement('textarea');
-  t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
-  const ok = document.execCommand('copy');
-  t.remove();
-  return ok;
 }
 
 const Tick = ({ id, name, amount, sub }: { id: string; name: string; amount: string; sub: string }) =>
@@ -100,8 +90,8 @@ const dishes = (i: Item) => `${i.dishes.slice(0, 2).join(', ')}${i.dishes.length
 export function Shopping() {
   const [said, say] = useState('');
   const { buy, have } = shopping.value, own = ownItems.value;
-  const count = (['breakfast', 'dinner'] as const).map((m) => [Object.keys(planned[m].value).length, m] as const).filter(([n]) => n > 0);
-  const days = [...Object.keys(planned.breakfast.value), ...Object.keys(planned.dinner.value)].sort(), last = days.at(-1);
+  const count = (['breakfast', 'dinner', 'baking'] as const).map((m) => [Object.keys(planned[m].value).length, m] as const).filter(([n]) => n > 0);
+  const days = [...Object.keys(planned.breakfast.value), ...Object.keys(planned.dinner.value), ...Object.keys(planned.baking.value)].sort(), last = days.at(-1);
   const left = [...buy, ...own.map((o) => ({ ...o, amount: '' }))].filter((i) => !inBasket.value.includes(i.id));
   const got = buy.length + own.length - left.length;
   const add = (e: SubmitEvent) => {

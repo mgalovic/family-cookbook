@@ -5,8 +5,10 @@ import './styles/app.css';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Empty, TabBar, Timers } from './parts';
-import { byId, go, load, recipes, route } from './store';
+import { byId, load, recipes, route } from './store';
 import { Find, GroupView, Home, Saved } from './views/browse';
+import { ChangesView, EditView, NoRecipe } from './views/edit';
+import { Healthy } from './views/healthy';
 import { Kitchen } from './views/kitchen';
 import { PlanView, Shopping } from './views/plan';
 import { Settings } from './views/settings';
@@ -16,13 +18,13 @@ function App() {
   const [failed, setFailed] = useState(false);
   const start = () => { setFailed(false); load().catch(() => setFailed(true)); };
   useEffect(start, []);
-  const at = route.value, cooking = at.endsWith('-cook'), r = byId.value.get(cooking ? at.slice(0, -5) : at);
+  const at = route.value, cooking = at.endsWith('-cook'), editing = at.endsWith('-edit'), r = byId.value.get(cooking || editing ? at.slice(0, -5) : at);
   useEffect(() => { document.title = r ? r.title : 'Family cookbook'; }, [r]);
   if (failed) return <Empty title="The recipes didn’t load"><p>Check your connection and try again.</p><button class="solid" onClick={start}>Try again</button></Empty>;
   if (!recipes.value.length) return <p class="wrap loading">Opening the cookbook…</p>;
-  const page = r ? <RecipeView r={r} />
-    : at === 'all' ? <Find /> : at === 'saved' ? <Saved /> : at === 'settings' ? <Settings /> : at === 'kitchen' ? <Kitchen /> : at === 'plan' ? <PlanView /> : at === 'shopping' ? <Shopping /> : at.startsWith('group-') ? <GroupView id={at.slice(6)} />
-    : at === 'home' ? <Home /> : <Empty title="This recipe isn’t in the book"><button class="solid" onClick={() => go('home')}>Back to the start</button></Empty>;
+  const page = r ? (editing ? <EditView key={r.id} r={r} /> : <RecipeView r={r} />)
+    : at === 'all' ? <Find /> : at === 'saved' ? <Saved /> : at === 'settings' ? <Settings /> : at === 'kitchen' ? <Kitchen /> : at === 'plan' ? <PlanView /> : at === 'shopping' ? <Shopping /> : at === 'changes' ? <ChangesView /> : at === 'healthy' ? <Healthy /> : at.startsWith('group-') ? <GroupView id={at.slice(6)} />
+    : at === 'home' ? <Home /> : <NoRecipe />;
   return <>{page}{r && cooking ? <CookView r={r} /> : <Timers />}<TabBar at={r ? '' : at} /></>;
 }
 render(<App />, document.getElementById('app')!);

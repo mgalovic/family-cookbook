@@ -55,7 +55,7 @@ export function suggest(recipes: Recipe[], plan: Plan, day: string, turn = 0, me
   const kinds = new Set(all.filter((r) => near.includes(r.id)).map((r) => r.category));
   const treats = all.some((r) => near.includes(r.id) && r.health.score < 45);
   const season = seasonOf(fromKey(day)), kind = isWeekend(day) ? 'weekend' : 'weekday';
-  const fits = (r: Recipe) => !taken.has(r.id) && r.seasons.includes(season) && totalMinutes(r) <= 25 && (meal === 'dinner' || r.tags.includes(kind));
+  const fits = (r: Recipe) => !taken.has(r.id) && r.seasons.includes(season) && totalMinutes(r) <= 25 && (meal !== 'breakfast' || r.tags.includes(kind));
   const pools = [
     (r: Recipe) => fits(r) && (meal === 'breakfast' || !kinds.has(r.category)) && (!treats || r.health.score >= 45),
     fits,
@@ -89,7 +89,7 @@ export function fillWeek(recipes: Recipe[], plan: Plan, days: string[], byId: Re
 
 /* ---------- shopping ---------- */
 
-export const sections = ['Fruit and vegetables', 'Bread', 'Meat and fish', 'Dairy and eggs', 'Chilled ready-made', 'Dry goods and tins', 'Frozen', 'Cupboard'];
+export const sections = ['Fruit and vegetables', 'Bread', 'Meat and fish', 'Dairy and eggs', 'Chilled ready-made', 'Dry goods and tins', 'Frozen', 'Cupboard', 'Your own ingredients'];
 const counted: [string, string, string][] = [
   ['tin', 'tins', 'chickpeas kidney-beans white-beans tinned-lentils tinned-tomatoes tuna sweetcorn'],
   ['pack', 'packs', 'halloumi flammkuchen-dough shortcrust'],

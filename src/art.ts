@@ -161,6 +161,7 @@ const V = {
   tin: (i: string) => el(212, 216, 182, 182, SH) + el(200, 200, 182, 182, '#4a4d52') + el(200, 200, 172, 172, '#d8a050') + el(200, 200, 150, 150, i),
   dish: (i: string) => box(210, 216, 372, 288, 44, SH) + box(200, 200, 372, 288, 44, '#fff') + box(200, 200, 340, 256, 32, 'rgba(0,0,0,.16)') + box(202, 203, 334, 250, 30, i),
   grill: () => el(212, 218, 184, 184, SH) + el(200, 200, 184, 184, '#2a2a2d') + el(200, 200, 168, 168, '#ff7a2e') + el(200, 200, 168, 168, 'rgba(0,0,0,.35)') + [-120, -80, -40, 0, 40, 80, 120].map((d) => box(200, 200 + d, 2 * Math.sqrt(166 ** 2 - d ** 2), 9, 4, '#8f979d')).join(''),
+  steamer: () => box(210, 216, 376, 300, 34, SH) + box(200, 200, 376, 300, 34, '#c9ced2') + box(200, 200, 344, 268, 24, '#8f979d') + box(202, 203, 338, 262, 22, '#dde1e4') + Array.from({ length: 88 }, (_, i) => el(56 + (i % 11) * 29, 92 + Math.floor(i / 11) * 31, 5, 5, '#a3abb1')).join(''),
   oven: () => box(208, 214, 370, 330, 28, SH) + box(200, 200, 370, 330, 28, '#2a2a2d') + box(200, 232, 310, 226, 16, '#ff9d2e') + box(200, 232, 310, 226, 16, 'rgba(255,220,90,.35)') + [90, 140, 190, 240, 290].map((x) => el(x, 64, 13, 13, '#f4f3ef') + box(x, 58, 4, 12, 2, '#2a2a2d')).join('') + box(200, 98, 250, 12, 6, '#c9ced2'),
 };
 const knife = box(341, 262, 24, 112, 10, SH, 12) + pa('M-13 0H13V-150Q-13-128-13 0Z', '#eef1f3', 324, 210, 12) + box(313, 262, 24, 108, 10, '#1e1e20', 12);
@@ -407,6 +408,7 @@ export function stepArt(r: Recipe, index: number): string {
     case 'mix': case 'toss': return V.bowl(wet ?? '#f1efe8', '#fff') + fill(round, 0.7) + (s.picture === 'mix' ? spoon : '');
     case 'whisk': return V.bowl('#ffe394', '#3a3a3c') + swirl('#fff4c8') + whisk;
     case 'scoop': return V.bowl(wet ?? '#f2b67a') + fill(round, 0.6) + spoon;
+    case 'steam': return V.steamer() + pieces(dry, { cx: 200, cy: 200, r: 128 }, 0.8) + steam;
     case 'chop': return V.board() + pieces(dry, { cx: 165, cy: 200, r: 110 }, 0.6) + knife;
     case 'spread': return r.ingredients.some((i) => /dough|shortcrust/.test(i.id)) ? V.tin('#f6dca4') + pieces(dry.filter((i) => i.id !== 'shortcrust'), round, 0.7) : V.board() + pieces(dry, { cx: 200, cy: 200, r: 120 }, 0.6);
     case 'blend': return V.pot(SOUP[r.id] ?? wet ?? '#f3d98a') + swirl('rgba(255,255,255,.5)') + blender;

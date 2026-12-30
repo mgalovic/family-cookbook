@@ -135,6 +135,9 @@ export const groups: Group[] = [
   { id: 'vegan', title: 'Vegan', line: 'Nothing from animals', test: (r) => r.diet.includes('vegan') },
   { id: 'pulses', title: 'Beans and lentils', line: 'Pulses, at least once a week', test: (r) => r.tags.includes('pulses') },
   { id: 'fish', title: 'Fish night', line: 'Salmon, cod, tuna and prawns', test: (r) => r.tags.includes('fish') },
+  { id: 'asian', title: 'Asian evenings', line: 'Teriyaki, hoisin, curry and stir-fries', test: (r) => r.tags.includes('asian') },
+  { id: 'bakes', title: 'Out of the oven dish', line: 'Aufläufe, gratins and lasagne', test: (r) => r.tags.includes('casserole') },
+  { id: 'steamer', title: 'With the steamer', line: 'Set it, leave it, eat it', test: (r) => r.tags.includes('steamer') || !!r.steamer },
   { id: 'soups', title: 'Soups', line: 'One pot and some bread', test: (r) => r.tags.includes('soup') },
   { id: 'summer', title: 'Made for summer', line: 'Cold, fresh or off the grill', test: (r) => r.seasons.length < 4 && r.seasons.includes('summer') },
   { id: 'cold-days', title: 'Cold days', line: 'Warm bowls for autumn and winter', test: (r) => r.seasons.length < 4 && r.seasons.includes('winter') },
@@ -146,6 +149,10 @@ export const groups: Group[] = [
   { meal: 'breakfast', id: 'evening-before', title: 'Made the evening before', line: 'Nothing to cook in the morning', test: (r) => r.tags.includes('make-ahead') },
   { meal: 'breakfast', id: 'savoury-mornings', title: 'Not sweet', line: 'Eggs, bread and vegetables', test: (r) => r.tags.includes('savoury') },
   { meal: 'breakfast', id: 'best-mornings', title: 'Healthiest breakfasts', line: 'The best scores first', test: (r) => r.health.score >= 70 },
+  { meal: 'baking', id: 'cakes', title: 'Cakes', line: 'From the family recipe book', test: (r) => /cake/i.test(r.category) },
+  { meal: 'baking', id: 'small-bakes', title: 'Biscuits and small bakes', line: 'For the tin and the lunchbox', test: (r) => /biscuit/i.test(r.category) },
+  { meal: 'baking', id: 'quick-bakes', title: 'Little work', line: 'Twenty minutes at the counter, then the oven', test: (r) => r.minutes_work <= 20 },
+  { meal: 'baking', id: 'best-bakes', title: 'The lighter ones', line: 'Less sugar and fat per piece', test: (r) => r.nutrition.kcal <= 250 },
 ];
 const mealOf = (g: Group): Meal => g.meal ?? 'dinner';
 export const inGroup = (g: Group, recipes: Recipe[]) => recipes.filter((r) => r.meal === mealOf(g) && g.test(r));
@@ -156,7 +163,7 @@ export const seasonOf = (d: Date): Season => (['winter', 'spring', 'summer', 'au
 /** A weekday idea for the date; `turn` moves on to the next one without repeats. */
 export function ideaFor(recipes: Recipe[], d: Date, turn: number, meal: Meal = 'dinner'): Recipe | undefined {
   const kind = [0, 6].includes(d.getDay()) ? 'weekend' : 'weekday';
-  const pool = recipes.filter((r) => r.meal === meal && totalMinutes(r) <= 25 && r.seasons.includes(seasonOf(d)) && (meal === 'dinner' || r.tags.includes(kind)));
+  const pool = recipes.filter((r) => r.meal === meal && r.seasons.includes(seasonOf(d)) && (meal === 'baking' || totalMinutes(r) <= 25) && (meal !== 'breakfast' || r.tags.includes(kind)));
   if (!pool.length) return undefined;
   const day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
   let step = 37;

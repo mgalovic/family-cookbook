@@ -17,6 +17,8 @@ const paths = {
   kitchen: 'M6 3h12v18H6ZM6 10h12M9 6v1.500M9 13v3',
   plan: 'M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4',
   forward: 'M4 12h15M13 5.500 19.500 12 13 18.500',
+  up: 'M12 19.500V5M5.500 11.500 12 5l6.500 6.500', down: 'M12 4.500V19M5.500 12.500 12 19l6.500-6.500',
+  edit: 'M4 20l1-4.500L16.500 4 20 7.500 8.500 19ZM14 6.500 17.500 10',
   minus: 'M6 12h12', plus: 'M6 12h12M12 6v12', check: 'M5 12.5 10 17.5 19.5 7',
 };
 export const Icon = ({ name, fill }: { name: keyof typeof paths; fill?: boolean }) => (
@@ -25,7 +27,7 @@ export const Icon = ({ name, fill }: { name: keyof typeof paths; fill?: boolean 
 
 export const Dish = ({ r, lazy }: { r: Recipe; lazy?: boolean }) =>
   r.image ? <img class="dish photo" src={r.image.file} alt="" loading={lazy ? 'lazy' : 'eager'} />
-    : lazy ? <LazyDish r={r} /> : <img class="dish" src={artUrl(r.id, () => dishArt(r))} alt="" />;
+    : lazy ? <LazyDish r={r} /> : <img class="dish" src={artUrl(r.id + (r.edited ?? ''), () => dishArt(r))} alt="" />;
 
 /** Draws the dish only when its card comes near the screen. */
 function LazyDish({ r }: { r: Recipe }) {
@@ -33,10 +35,10 @@ function LazyDish({ r }: { r: Recipe }) {
   const [src, set] = useState<string>();
   useEffect(() => {
     set(undefined);
-    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { set(artUrl(r.id, () => dishArt(r))); io.disconnect(); } }, { rootMargin: '400px' });
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { set(artUrl(r.id + (r.edited ?? ''), () => dishArt(r))); io.disconnect(); } }, { rootMargin: '400px' });
     io.observe(ref.current!);
     return () => io.disconnect();
-  }, [r.id]);
+  }, [r.id, r.edited]);
   return <img ref={ref} class="dish" src={src} alt="" style={src ? undefined : { visibility: 'hidden' }} />;
 }
 
@@ -98,9 +100,11 @@ export function Sheet({ open, onClose, title, children, foot }: { open: boolean;
 }
 
 const show = (n: number) => (n % 1 ? `${Math.floor(n)}½` : `${n}`);
-export const Portions = ({ n, set }: { n: number; set: (n: number) => void }) => {
-  const to = (v: number) => set(Math.min(16, Math.max(1, v)));
-  return <div class="portions"><button class="round" aria-label="Fewer portions" onClick={() => to(Math.ceil(n) - 1)}><Icon name="minus" /></button><span aria-live="polite"><b>{show(n)}</b> {n === 1 ? 'portion' : 'portions'}</span><button class="round" aria-label="More portions" onClick={() => to(Math.floor(n) + 1)}><Icon name="plus" /></button></div>;
+/** Portions go up one by one; `batch` counts pieces in half batches of that size. */
+export const Portions = ({ n, set, batch }: { n: number; set: (n: number) => void; batch?: number }) => {
+  const by = batch ? Math.max(1, Math.round(batch / 2)) : 1, word = batch ? 'piece' : 'portion';
+  const to = (v: number) => set(Math.min(batch ? batch * 4 : 16, Math.max(by, v)));
+  return <div class="portions"><button class="round" aria-label={`Fewer ${word}s`} onClick={() => to(Math.ceil(n) - by)}><Icon name="minus" /></button><span aria-live="polite"><b>{show(n)}</b> {n === 1 ? word : `${word}s`}</span><button class="round" aria-label={`More ${word}s`} onClick={() => to(Math.floor(n) + by)}><Icon name="plus" /></button></div>;
 };
 
 const clock = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -112,9 +116,10 @@ export const Timers = () => timers.value.length === 0 ? null : (
   </div>
 );
 
-/** Switches the page between dinners and breakfasts. */
+const mealName = { dinner: 'Dinner', breakfast: 'Breakfast', baking: 'Baking' };
+/** Switches the page between dinners, breakfasts and baking. */
 export const MealSwitch = () => recipes.value.length === book.value.length ? null : (
-  <div class="meal" role="group" aria-label="Meal">{(['dinner', 'breakfast'] as const).map((m) => <button aria-pressed={meal.value === m} onClick={() => setMeal(m)}>{m === 'dinner' ? 'Dinner' : 'Breakfast'}</button>)}</div>
+  <div class="meal" role="group" aria-label="Meal">{(['dinner', 'breakfast', 'baking'] as const).filter((m) => recipes.value.some((r) => r.meal === m)).map((m) => <button aria-pressed={meal.value === m} onClick={() => setMeal(m)}>{mealName[m]}</button>)}</div>
 );
 
 export const Empty = ({ title, children }: { title: string; children: ComponentChildren }) => <div class="empty wrap"><h2>{title}</h2><div>{children}</div></div>;
@@ -124,3 +129,13 @@ export const TabBar = ({ at }: { at: string }) => (
       <button class={to === 'settings' ? 'only-wide' : ''} aria-current={at === to || (at === 'shopping' && to === 'plan') ? 'page' : undefined} onClick={() => go(to)}><Icon name={icon} />{label}</button>)}
   </nav>
 );
+
+/** Copies text, also where the modern way is blocked. */
+export async function copy(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* blocked in some frames */ }
+  const t = document.createElement('textarea');
+  t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
+  const ok = document.execCommand('copy');
+  t.remove();
+  return ok;
+}

@@ -5,6 +5,7 @@ A phone-first recipe app for simple family dinners and breakfasts. Preact, TypeS
 - `public/data/` holds the recipes. Refresh them with `npm run data -- <folder>`; never edit them by hand.
 - `src/logic.ts` has amounts, search, filters, groups and the daily idea. Tests are in `tests/`.
 - `src/planning.ts` matches recipes to what is at home, plans breakfasts and dinners by day and adds up the shopping list.
+- `src/edits.ts` holds the family's own edits and comments. They stay on the device, lie over the published recipe and are copied out as text by hand. Ids listed in `public/data/applied.json` have been taken into the book, and the app drops its own copy of those only. Never rename the `cookbook:*` storage keys or existing recipe ids.
 - `src/art.ts` draws every dish and step from its ingredients. A recipe with an `image` shows the photo instead.
 - `src/styles/tokens.css` is the look: colours and type, light and dark. `npm run shots -- <folder>` takes pictures of every screen and checks that text fits.
 

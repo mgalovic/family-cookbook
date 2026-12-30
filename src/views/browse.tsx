@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { fold, groups, groupsFor, ideaFor, inGroup, levelLabel, levels, noFilters, sortLabel, type Filters, type Sort } from '../logic';
 import { Card, Dish, Empty, Grid, Health, Icon, MealSwitch, Sheet, timeText } from '../parts';
-import { activeCount, book, byId, clearFilters, favourites, filters, go, ideaTurn, ingredients, meal, noun, planned, recipes, results, setFilters, sort, swapExtra, today } from '../store';
+import { activeCount, book, byId, clearFilters, favourites, filters, go, ideaTurn, guide, ingredients, meal, mealNoun, noun, planned, recipes, results, setFilters, sort, swapExtra, today, unsent } from '../store';
 import type { Meal, Season } from '../types';
 
 export function Home() {
@@ -10,7 +10,7 @@ export function Home() {
   return (
     <main>
       <header class="wrap top">
-        <div class="title-row"><h1>What’s for {m}?</h1><button class="round only-phone" aria-label="Settings" onClick={() => go('settings')}><Icon name="settings" /></button></div>
+        <div class="title-row"><h1>{m === 'baking' ? 'What shall we bake?' : `What’s for ${m}?`}</h1><button class="round only-phone" aria-label="Settings" onClick={() => go('settings')}><Icon name="settings" /></button></div>
         <MealSwitch />
         <form class="searchbar" role="search" onSubmit={(e) => { e.preventDefault(); go('all'); }}>
           <Icon name="search" />
@@ -21,7 +21,7 @@ export function Home() {
       {idea && <section class="idea" aria-label={m === 'dinner' ? 'Tonight' : 'Today'}>
         <div class="wrap">
           <div class="txt">
-            <p>{set ? 'Planned' : 'An idea'} for {m === 'dinner' ? 'tonight' : 'the morning'}</p>
+            <p>{set ? 'Planned' : 'An idea'} for {{ dinner: 'tonight', breakfast: 'the morning', baking: 'the weekend' }[m]}</p>
             <h2><a href={`#${idea.id}`}>{idea.title}</a></h2>
             <span class="tags"><Health r={idea} /><span class="pill">{timeText(idea)}</span></span>
             <div class="row"><button class="solid" onClick={() => go(idea.id)}>See the recipe</button>{set ? <button class="line" onClick={() => go('plan')}><Icon name="plan" />See the plan</button> : <button class="line" onClick={() => ideaTurn.value++}><Icon name="shuffle" />Another idea</button>}</div>
@@ -29,12 +29,14 @@ export function Home() {
           <Dish r={idea} />
         </div>
       </section>}
+      {unsent.value > 0 && <a class="wrap strip" href="#changes"><span><b>{unsent.value === 1 ? 'One change' : `${unsent.value} changes`} to send</b> Your edits and comments are ready for the cookbook.</span><Icon name="forward" /></a>}
+      {guide.value && m !== 'baking' && <a class="wrap strip" href="#healthy"><span><b>Eating well</b> What makes a good {m}, side by side, and a balanced week.</span><Icon name="forward" /></a>}
       {groupsFor(m, recipes.value).map((g) => { const list = inGroup(g, recipes.value); return (
         <section class="shelf" key={g.id} aria-labelledby={`g-${g.id}`}>
           <div class="wrap shelf-head"><div><h2 id={`g-${g.id}`}>{g.title}</h2><p>{g.line}</p></div><a class="more" href={`#group-${g.id}`}>All {list.length}</a></div>
           <div class="rail" tabIndex={0} aria-label={g.title}>{list.slice(0, 10).map((r) => <Card key={r.id} r={r} />)}</div>
         </section>); })}
-      <p class="wrap small">Nutrition and health ratings are estimates from typical food values. The recipes have not been test-cooked yet, and the drawings stand in for photos.</p>
+      <p class="wrap small">Nutrition and health ratings are estimates from typical food values. Most recipes have not been test-cooked yet, and the drawings stand in for photos.</p>
     </main>
   );
 }
@@ -48,14 +50,15 @@ export function GroupView({ id }: { id: string }) {
 
 export function Saved() {
   const list = favourites.value.map((id) => byId.value.get(id)).filter((r) => r !== undefined);
-  return <main><header class="wrap top"><h1>Favourites</h1><p class="lead">{list.length ? 'Saved on this device for now. Sharing them between phones comes with the login.' : ''}</p></header>
+  return <main><header class="wrap top"><h1>Favourites</h1><p class="lead">{list.length ? 'Saved on this device.' : ''}</p></header>
     {list.length ? <Grid list={list} /> : <Empty title="Nothing here yet"><p>Tap the heart on a recipe to keep it here.</p><button class="solid" onClick={() => go('home')}>Look around</button></Empty>}</main>;
 }
 
 const seasons: Season[] = ['spring', 'summer', 'autumn', 'winter'];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const kinds: Record<Meal, [string, string][]> = { dinner: [['pasta', 'Pasta'], ['couscous', 'Couscous'], ['rice', 'Rice'], ['potatoes', 'Potatoes'], ['bread', 'Bread'], ['eggs', 'Eggs'], ['cheese', 'Cheese'], ['meaty', 'Meaty'], ['fish', 'Fish'], ['pulses', 'Beans and lentils'], ['soup', 'Soup'], ['sweet', 'Sweet'], ['oven', 'Oven'], ['one-pan', 'One pan'], ['bbq', 'Barbecue'], ['no-cook', 'No cooking'], ['childhood', 'From childhood']],
-  breakfast: [['bowl', 'Bowl'], ['fruit', 'With fruit'], ['savoury', 'Savoury'], ['sweet', 'Sweet'], ['make-ahead', 'Evening before'], ['weekday', 'Weekday'], ['weekend', 'Weekend']] };
+const kinds: Record<Meal, [string, string][]> = { dinner: [['pasta', 'Pasta'], ['couscous', 'Couscous'], ['rice', 'Rice'], ['potatoes', 'Potatoes'], ['bread', 'Bread'], ['eggs', 'Eggs'], ['cheese', 'Cheese'], ['meaty', 'Meaty'], ['fish', 'Fish'], ['pulses', 'Beans and lentils'], ['soup', 'Soup'], ['sweet', 'Sweet'], ['asian', 'Asian'], ['casserole', 'Bakes'], ['steamer', 'Steamer'], ['oven', 'Oven'], ['one-pan', 'One pan'], ['bbq', 'Barbecue'], ['no-cook', 'No cooking'], ['childhood', 'From childhood']],
+  breakfast: [['bowl', 'Bowl'], ['fruit', 'With fruit'], ['savoury', 'Savoury'], ['sweet', 'Sweet'], ['make-ahead', 'Evening before'], ['weekday', 'Weekday'], ['weekend', 'Weekend']],
+  baking: [['cake', 'Cake'], ['biscuits', 'Biscuits'], ['fruit', 'With fruit'], ['chocolate', 'Chocolate'], ['nuts', 'With nuts'], ['christmas', 'Christmas'], ['childhood', 'From childhood']] };
 
 type Choice<K extends keyof Filters> = [Filters[K], string];
 function Pick<K extends keyof Filters>({ title, k, options }: { title: string; k: K; options: Choice<K>[] }) {
@@ -98,7 +101,7 @@ function FilterSheet({ open, close }: { open: boolean; close: () => void }) {
         <button type="button" aria-pressed={f.noTomato && f.tomatoSwaps} onClick={() => setFilters({ noTomato: !(f.noTomato && f.tomatoSwaps), tomatoSwaps: true })}>None, or easy to swap</button>
       </div></fieldset>}
       <IngredientPicker />
-      <fieldset><legend>Kind of {meal.value}</legend><div class="chips">{kinds[meal.value].map(([t, l]) => <button type="button" aria-pressed={f.tags.includes(t)} onClick={() => setFilters({ tags: f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t] })}>{l}</button>)}</div></fieldset>
+      <fieldset><legend>Kind of {mealNoun[meal.value]}</legend><div class="chips">{kinds[meal.value].filter(([t]) => book.value.some((r) => r.tags.includes(t))).map(([t, l]) => <button type="button" aria-pressed={f.tags.includes(t)} onClick={() => setFilters({ tags: f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t] })}>{l}</button>)}</div></fieldset>
       <Pick title="Season" k="season" options={seasons.map((s) => [s, cap(s)])} />
       <Pick title="Meat-free" k="diet" options={[['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']]} />
       <Pick title="Health rating" k="health" options={[['winner', 'Healthy winners'], ...levels.slice(0, 3).map((l): Choice<'health'> => [l, l === 'very-good' ? levelLabel[l] : `${levelLabel[l]} or better`])]} />
@@ -116,7 +119,7 @@ export function Find() {
   return (
     <main>
       <header class="wrap top findbar">
-        <h1 class="sr">Find a {meal.value}</h1>
+        <h1 class="sr">Find a {mealNoun[meal.value]}</h1>
         <MealSwitch />
         <div class="searchbar"><Icon name="search" /><input id="find-search" type="search" value={f.text} placeholder="Dish or ingredient" aria-label="Search dishes and ingredients" ref={(el) => { if (el && f.text && document.activeElement === document.body) el.focus(); }} onInput={(e) => setFilters({ text: e.currentTarget.value })} />
           <button class="filterbtn" onClick={() => setOpen(true)}><Icon name="filter" />Filters{activeCount.value > 0 && <b>{activeCount.value}</b>}</button></div>
@@ -125,7 +128,7 @@ export function Find() {
           {meal.value === 'dinner' && chip('No tomatoes', f.noTomato, { noTomato: !f.noTomato, tomatoSwaps: false })}
           {chip('Vegetarian', f.diet === 'vegetarian', { diet: f.diet === 'vegetarian' ? null : 'vegetarian' })}
           {chip('Healthy winners', f.health === 'winner', { health: f.health === 'winner' ? null : 'winner' })}
-          {(meal.value === 'dinner' ? ['pasta', 'couscous', 'sweet', 'fish'] : ['bowl', 'fruit', 'savoury', 'weekend']).map((t) => chip(cap(t), f.tags.includes(t), { tags: f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t] }))}
+          {{ dinner: ['pasta', 'fish', 'asian', 'casserole', 'steamer', 'couscous', 'sweet'], breakfast: ['bowl', 'fruit', 'savoury', 'weekend'], baking: [] }[meal.value].filter((t) => book.value.some((r) => r.tags.includes(t))).map((t) => chip(t === 'casserole' ? 'Bakes' : cap(t), f.tags.includes(t), { tags: f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t] }))}
         </div>
         <div class="count"><p aria-live="polite"><b>{list.length}</b> {noun(list.length).replace(/^\d+ /, '')}</p>
           {activeCount.value > 0 && <button class="link" onClick={clearFilters}>Clear filters</button>}
