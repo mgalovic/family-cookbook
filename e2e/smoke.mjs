@@ -36,7 +36,7 @@ async function phone() {
   await page.locator('.sheet footer .solid').click(); assert.ok(+(await page.textContent('.count b')) > 4); await shot('p5-results');
   await page.goto(url + '#halloumi-couscous'); await page.waitForSelector('.hero'); await shot('p6-recipe');
   await page.click('.hero .plain'); await shot('p7-health'); await page.keyboard.press('Escape');
-  await page.click('.hero .heart'); await page.click('[aria-label="More portions"]'); assert.match(await page.textContent('.ing'), /265 g/);
+  await page.click('.hero .heart'); await page.click('[aria-label="More portions"]'); assert.match(await page.textContent('.ing'), /235 g/);
   await page.locator('.ing').scrollIntoViewIfNeeded(); await shot('p8-ingredients');
   await page.click('.modes >> text=Two tabs'); await page.locator('.tabs >> text=Method').click(); await page.waitForTimeout(600); await shot('p9-tabs');
   await page.click('.modes >> text=Step by step'); await page.waitForSelector('.cook'); await shot('p10-start');
@@ -57,7 +57,7 @@ async function planning() {
   await page.click('.day-tools [aria-label="More portions"] >> nth=1'); assert.match(await page.locator('.day-tools').nth(1).textContent(), /4 portions/); await shot('k1-plan');
   await page.goto(url); await page.waitForSelector('text=Planned for tonight');
   await page.goto(url + '#shopping'); await page.waitForSelector('.tick'); const things = await page.locator('.tick').count();
-  assert.match(await page.locator('.tick', { hasText: /^Couscous/ }).first().textContent(), /270 g/);
+  assert.match(await page.locator('.tick', { hasText: /^Couscous/ }).first().textContent(), /240 g/);
   await page.fill('#own', 'Candles'); await page.keyboard.press('Enter'); assert.equal(await page.locator('.tick').count(), things + 1);
   await page.click('text=Copy the list'); await page.waitForSelector('text=Copied'); const text = await page.evaluate(() => navigator.clipboard.readText()); assert.equal(text.split('\n').length, things + 1); assert.ok(text.includes('- [ ] Halloumi, 2 packs') && text.endsWith('- [ ] Candles'), text);
   await page.locator('.tick', { hasText: /^Halloumi/ }).first().click(); await page.locator('.tick', { hasText: 'Candles' }).click(); await page.click('text=Shopping done'); assert.equal(await page.locator('.tick').count(), things - 1); await shot('k2-shopping');

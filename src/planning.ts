@@ -99,7 +99,7 @@ const counted: [string, string, string][] = [
 ];
 const nouns = new Map(counted.flatMap(([one, many, ids]) => ids.split(' ').map((id) => [id, [one, many]] as const)));
 const byWeight = new Set(['fondue-mix']);
-const bunch = new Set(['basil', 'chives', 'dill', 'mint', 'parsley']);
+const bunch = new Set(['basil', 'chives', 'dill', 'mint', 'parsley', 'thyme', 'rosemary', 'coriander']);
 
 const weight = (g: number, unit: string) => {
   const v = Math.ceil(g / 10 - 0.01) * 10;
@@ -116,7 +116,7 @@ export function buyAmount(id: string, parts: { qty: number | null; unit: string;
   }
   if (unit === 'ml' && parts.every((p) => p.qty !== null)) return weight(parts.reduce((s, p) => s + p.qty!, 0), 'ml');
   const g = parts.reduce((s, p) => s + (p.grams ?? 0), 0);
-  return g ? weight(g, 'g') : '';
+  return g >= 0.5 ? weight(g, 'g') : parts.some((p) => p.grams !== null) ? 'a little' : '';
 }
 
 export interface Item { id: string; name: string; amount: string; section: string; dishes: string[]; pantry: boolean; optional: boolean }

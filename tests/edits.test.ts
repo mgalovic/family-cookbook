@@ -17,7 +17,7 @@ describe('editing a recipe', () => {
     const read = (s: string, old = null as Recipe['ingredients'][number] | null) => { const i = E.readIngredient(s, old, known)!; return [i.id, i.qty, i.unit, i.grams]; };
     expect(read('1,5 kg potatoes')).toEqual(['potato', 1500, 'g', 1500]);
     expect(read('2 ½ dl milk')).toEqual(['milk', 250, 'ml', 250]);
-    expect(read('½ cucumber', rosti.ingredients.find((i) => i.id === 'cucumber')!)).toEqual(['cucumber', 0.5, 'piece', 175]);
+    expect(read('½ cucumber', get('weisswurst').ingredients.find((i) => i.id === 'cucumber')!)).toEqual(['cucumber', 0.5, 'piece', 175]);
     expect(read('8 eggs', rosti.ingredients.find((i) => i.id === 'egg')!)).toEqual(['egg', 8, 'piece', 440]);
     expect(read('200g carrots')).toEqual(['carrot', 200, 'g', 200]);
     expect(read('2 tbsp dragon sauce')).toEqual(['own-dragon-sauce', 2, 'tbsp', 30]);

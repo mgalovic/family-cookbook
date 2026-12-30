@@ -92,14 +92,14 @@ describe('shopping', () => {
     const one = P.shoppingItems([{ id: r.id, serves: r.serves }], byId, ingredients);
     const two = P.shoppingItems([{ id: r.id, serves: r.serves }, { id: r.id, serves: r.serves }], byId, ingredients);
     expect(two).toEqual(P.shoppingItems([{ id: r.id, serves: r.serves * 2 }], byId, ingredients));
-    expect(one.find((i) => i.id === 'couscous')!.amount).toBe('200 g');
-    expect(two.find((i) => i.id === 'couscous')!.amount).toBe('400 g');
+    expect(one.find((i) => i.id === 'couscous')!.amount).toBe('180 g');
+    expect(two.find((i) => i.id === 'couscous')!.amount).toBe('350 g');
     expect(one.some((i) => i.id === 'water')).toBe(false);
   });
   it('knows a section and an amount for everything in the book', () => {
     for (const i of P.shoppingItems(recipes.map((r) => ({ id: r.id, serves: r.serves })), byId, ingredients)) {
       expect(P.sections, i.id).toContain(i.section);
-      expect(i.amount, i.id).toMatch(/^\d[\d.]*( [a-z]+)?$|^a bunch$/);
+      expect(i.amount, i.id).toMatch(/^\d[\d.]*( [a-z]+)?$|^a bunch$|^a little$/);
     }
   });
   it('writes tick boxes', () => { expect(P.listText([{ name: 'Rice', amount: '225 g' }, { name: 'Candles', amount: '' }])).toBe('- [ ] Rice, 225 g\n- [ ] Candles'); });

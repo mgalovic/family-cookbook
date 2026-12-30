@@ -36,7 +36,7 @@ export function Home() {
           <div class="wrap shelf-head"><div><h2 id={`g-${g.id}`}>{g.title}</h2><p>{g.line}</p></div><a class="more" href={`#group-${g.id}`}>All {list.length}</a></div>
           <div class="rail" tabIndex={0} aria-label={g.title}>{list.slice(0, 10).map((r) => <Card key={r.id} r={r} />)}</div>
         </section>); })}
-      <p class="wrap small">{m === 'baking' ? 'These are the family’s own tested baking recipes. Nutrition values are estimates.' : 'Nutrition and health ratings are estimates from typical food values. Most recipes have not been test-cooked yet.'} The drawings stand in for photos.</p>
+      <p class="wrap small">{m === 'baking' ? 'These are the family’s own tested baking recipes. Nutrition values are estimates.' : 'Nutrition and health ratings are estimates from typical food values. Recipes from the family’s own book are tested, most others have not been test-cooked yet.'} The drawings stand in for photos.</p>
     </main>
   );
 }
