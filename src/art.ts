@@ -149,6 +149,28 @@ add('cocoa', food(dot('#6b3d22', 2.4), 5, 5, 0.12)); add('cinnamon', food(dot('#
 add('wheat-biscuits', food(biscuit, 74, 3, 38)); add('zopf', food(zopfSlice, 100, 3, 80));
 add('salami', food(slice('#8f2430', '#d4525c', '#f6c9c4', 23), 46, 3, 9)); add('chives', food((x, y, a) => box(x, y, 14, 4, 2, '#4f9a3c', a), 12, 4, 0.3));
 
+// Asian, baking and fish things.
+const plump: Piece = (x, y, a) => `<g ${at(x, y, a)}>${pa('M-40 14Q-38-24 0-26 38-24 40 14 0 26-40 14Z', SH, 3, 6)}${pa('M-40 14Q-38-24 0-26 38-24 40 14 0 26-40 14Z', '#fdf0d2')}${ln('M-38 12Q0 24 38 12', '#d9ba80', 5)}${[-24, -8, 8, 24].map((q) => ln(`M${q}-17L${q * 0.8}-4`, '#e6cd9b', 3.4)).join('')}</g>`;
+const pakChoi: Piece = (x, y, a) => `<g ${at(x, y, a)}>${pa('M-22-8Q-34-44 0-52 34-44 22-8Z', '#2c7a3c')}${pa('M-15-12Q-22-38 0-45 22-38 15-12Z', '#4fa64c')}${pa('M-17 34Q-26 6-10-22H10Q26 6 17 34 0 42-17 34Z', '#f1f6dc')}${ln('M-7 30Q-10 4-3-18M7 30Q10 4 3-18', '#c9dba0', 3)}</g>`;
+const berryRed: Piece = (x, y, a) => el(x + 1, y + 4, 12, 12, '#9c1a3c') + el(x, y, 12, 12, '#e0375c') + [0, 1, 2, 3, 4].map((i) => el(x + Math.cos(i * 1.26 + a) * 6, y + Math.sin(i * 1.26 + a) * 6, 3, 3, '#f77f98')).join('');
+const strawberry: Piece = (x, y, a) => `<g ${at(x, y, a)}>${pa('M0 22Q-24 4-17-13 0-22 17-13 24 4 0 22Z', '#a8182c', 1, 3)}${pa('M0 22Q-24 4-17-13 0-22 17-13 24 4 0 22Z', '#ee3f4c')}${pa('M0 13Q-11 2-8-7 0-12 8-7 11 2 0 13Z', '#ffb3ae')}</g>`;
+const apricot: Piece = (x, y, a) => el(x + 2, y + 4, 24, 20, '#c8651a', a) + el(x, y, 24, 20, '#ffa53d', a) + el(x, y, 18, 14, '#ffc470', a) + el(x, y, 7, 5, '#d98028', a);
+const ladyfinger: Piece = (x, y, a) => box(x + 2, y + 4, 84, 26, 13, SH, a) + box(x, y, 84, 26, 13, '#e0a95a', a) + box(x, y - 3, 74, 13, 6, '#f8d795', a);
+const cracker: Piece = (x, y, a) => box(x + 3, y + 5, 52, 52, 7, SH, a) + box(x, y, 52, 52, 7, '#b57a3a', a) + box(x, y - 1, 46, 46, 5, '#d39a55', a) + `<g ${at(x, y, a)}>${[-13, 0, 13].flatMap((p) => [-13, 0, 13].map((q) => el(p, q, 2.2, 2.2, '#94602a'))).join('')}</g>`;
+const orangeRound: Piece = (x, y) => el(x + 3, y + 5, 32, 32, SH) + el(x, y, 32, 32, '#f58a1f') + el(x, y, 27, 27, '#ffdca0') + el(x, y, 25, 25, '#ffae42') + [0, 45, 90, 135].map((q) => box(x, y, 48, 3, 1, '#ffdca0', q)).join('');
+const nut: Piece = (x, y, a) => pa('M-13 0Q-8-12 2-9 13-8 13 2 8 11-2 9-13 10-13 0Z', '#7d5121', x + 1, y + 3, a) + pa('M-13 0Q-8-12 2-9 13-8 13 2 8 11-2 9-13 10-13 0Z', '#c48d4c', x, y, a) + ln('M-8 1Q0-5 8 1', '#8f5f2b', 2.4, x, y, a);
+add('almond-butter', food(blob('#b98554', '#dcb68a'), 34, 4, 16)); add('mascarpone', food(blob('#fffaf0', '#fff'), 34, 3, 60));
+add('apricots', food(apricot, 48, 2, 36)); add('raspberries', food(berryRed, 24, 2, 14)); add('strawberries', food(strawberry, 40, 2, 26));
+add('cashews', food((x, y, a) => ln('M-7 4A8 8 0 0 1 7 4', '#c79a58', 7.5, x + 1, y + 2, a) + ln('M-7 4A8 8 0 0 1 7 4', '#f6dfae', 6.5, x, y, a), 20, 4, 4));
+add('coffee amaretto', food(blob('#5b3219', '#8d5a35'), 34, 1, 70)); add('dark-chocolate', food(cube('#5a3420', '#331b0e', '#87573b', 28, 25), 28, 2, 12)); add('white-chocolate', food(cube('#fff3d2', '#d9c492', '#fff', 28, 25), 28, 2, 12));
+add('ginger stem-ginger', food(cube('#f3dc9a', '#c39d4c', '#fff3c9', 13, 12), 14, 1, 3)); add('ground-ginger', food(dot('#c98f3e', 2.4), 5, 5, 0.1)); add('salt', food(dot('#fff', 2.2), 5, 5, 0.1)); add('food-colouring', food(dot('#ff7a1a', 4), 8, 5, 0.1));
+add('muscovado', food(dot('#9a5f2c', 3.2), 6, 1, 1.4)); add('gyoza', food(plump, 80, 3, 30)); add('lasagne-sheets', food((x, y, a) => box(x + 3, y + 5, 118, 70, 8, SH, a) + box(x, y, 118, 70, 8, '#fbdc8e', a) + box(x, y - 6, 100, 8, 3, '#fff0c0', a), 110, 3, 70));
+add('orange', food(orangeRound, 66, 4, 40)); add('pak-choi', food(pakChoi, 76, 2, 60)); add('sesame-oil', food(dot('#f3dca0', 3), 6, 5, 0.6));
+add('smoked-salmon', food((x, y, a) => pa('M-34-8Q-14-24 6-12 26-20 36-2 24 18 4 10-18 22-34-8Z', '#d9623c', x + 2, y + 4, a) + pa('M-34-8Q-14-24 6-12 26-20 36-2 24 18 4 10-18 22-34-8Z', '#ff9a74', x, y, a) + ln('M-20-9Q-10 0-14 9M0-10Q8 0 4 8M18-12Q24-2 20 8', '#ffd2bd', 3, x, y, a), 62, 3, 40));
+add('sponge-fingers', food(ladyfinger, 84, 3, 16)); add('tofu', food(cube('#fff4d8', '#d0a95c', '#fff', 32, 29), 32, 3, 22));
+add('trout', food(fillet('#f3a48c', '#ffdccd', '#8c8f94'), 100, 3, 100)); add('walnut-pieces', food(nut, 26, 2, 9)); add('wholegrain-biscuits', food(cracker, 60, 3, 14));
+add('whole-almonds', food((x, y, a) => el(x + 1, y + 2, 11, 6.5, '#6f3f1a', a) + el(x, y, 11, 6.5, '#b87338', a) + ln('M-6-1H6', '#d99c60', 1.6, x, y, a), 20, 2, 4));
+
 /* ---------- vessels ---------- */
 
 const bubble: Piece = (x, y) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="7" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3"/>`;
@@ -224,7 +246,7 @@ const BED: Record<string, [string, string]> = {
   'risotto-rice': ['#f4e6bf', ''], 'milk-rice': ['#fff6e4', ''], semolina: ['#fff1c9', ''], oats: ['#efdcb4', ''], orzo: ['#f0cd7e', ''],
 };
 const STRANDS: Record<string, [string, string, number]> = {
-  spaghetti: ['#f8d57c', '#dba23a', 7], 'ribbon-noodles': ['#fbe09a', '#dfae4a', 13], 'rice-noodles': ['#fbf6ea', '#dfd5bd', 7],
+  spaghetti: ['#f8d57c', '#dba23a', 7], 'ribbon-noodles': ['#fbe09a', '#dfae4a', 13], 'rice-noodles': ['#fbf6ea', '#dfd5bd', 7], 'egg-noodles': ['#fbd268', '#d9962c', 8],
 };
 const RED = ['tinned-tomatoes', 'passata'];
 /** The colour of whatever liquid holds the dish together. */
@@ -314,6 +336,74 @@ Object.assign(MADE, {
   'baked-oats-berries': () => V.dish('#e0ae62') + scatter(F.oats, 80, { cx: 200, cy: 200, r: 126 }, 4) + scatter(F.berries, 20, { cx: 200, cy: 200, r: 122 }, 6) + scatter(F.banana, 6, { cx: 200, cy: 200, r: 110 }, 9),
 });
 
+/** Bakes: a golden top in an oven dish, with what is inside showing through. */
+const OVAL: Spot = { cx: 200, cy: 200, r: 128 };
+const wide = (f: Food, n: number, sd: number) => `<g transform="translate(200 200) scale(1.2 .86) translate(-200 -200)">${scatter(f, n, { ...OVAL, r: 134 }, sd)}</g>`;
+const crust = (c: string, spots: string, n = 14) => V.dish(c) + wide(food(blob(spots, 'rgba(255,255,255,.35)'), 34, 1, 1), n, 7);
+const cheesy = (n = 60) => wide(F['grated-cheese'], n, 5);
+const discs = (c: string, d: string, r = 27) => { let o = ''; for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) { const x = 66 + i * 45 + (j % 2 ? 10 : -8), y = 108 + j * 60; o += el(x + 3, y + 4, r, r, SH) + el(x, y, r, r, d) + el(x - 1, y - 1, r - 4, r - 4, c); } return o; };
+/** A round cake with one slice pulled out. */
+const cake = (rim: string, top: string, inside: string) => el(212, 218, 182, 182, SH) + el(200, 200, 182, 182, '#fff') + el(204, 208, 156, 156, SH) + el(200, 200, 154, 154, rim) + el(200, 200, 138, 138, top) + inside;
+const trayOf = (piece: Piece) => box(208, 214, 372, 300, 26, SH) + box(200, 200, 372, 300, 26, '#8f979d') + box(200, 200, 344, 272, 16, '#fbf4e4') + [[100, 125], [200, 120], [300, 128], [98, 208], [203, 204], [304, 212], [150, 286], [255, 286]].map(([x, y], i) => piece(x, y, i * 40)).join('');
+const cookie: Piece = (x, y, a) => el(x + 3, y + 5, 42, 42, SH) + el(x, y, 42, 41, '#a9662a') + el(x, y - 1, 39, 38, '#d79a50') + scatter(F.oats, 9, { cx: x, cy: y, r: 32 }, a + 3) + scatter(F['stem-ginger'], 4, { cx: x, cy: y, r: 28 }, a + 5) + ln('M-20-6L-6 2 4-4M6 14L18 8', '#a9662a', 2.4, x, y, a);
+const guetzli: Piece = (x, y, a) => el(x + 3, y + 5, 38, 38, SH) + el(x, y, 38, 37, '#d98a2c') + el(x, y - 1, 34, 33, '#ffb84f') + scatter(F['icing-sugar'], 26, { cx: x, cy: y, r: 32 }, a + 3) + ln('M-22-4L-8 4 2-6 14 4 24-2M-6 20L2 8', '#fff1d2', 3.4, x, y, a);
+const wrapsOf = (fill: string, n = 3) => (n > 2 ? [-54, 22, 96] : [-30, 60]).map((d) => rolled('#fbe6bb', '#d3a25d', '#d79c4c', fill)(188, 176 + d, -14)).join('');
+const little = (x: number, y: number, r: number, c: string) => el(x + 4, y + 6, r, r, SH) + el(x, y, r, r, '#fff') + el(x, y, r - 7, r - 7, c);
+/** Rice on one side, the rest beside it: how curries and glazed dishes are served. */
+const riceSide = (r: Recipe, c: string, bowl = false) => (bowl ? V.bowl('#fffdf6') : V.plate()) + el(142, 172, 98, 100, '#efeadd', 20) + scatter(F.rice, 150, { cx: 138, cy: 168, r: 98 }, 4)
+  + pa('M-20-118Q46-136 92-84 136-22 112 48 74 112 4 116-58 112-86 74-40 58-26 8-10-34-34-70-44-104-20-118Z', c, 208, 210) + pieces(items(r, ['rice', 'yoghurt', 'oil', 'onion', 'cucumber']), { cx: 240, cy: 226, r: 94 }, 0.7, 5);
+const glazed = '#a35a22';
+Object.assign(MADE, {
+  'noodle-bake': () => crust('#f6cf6b', '#e2a03a') + wide(F.pasta, 44, 4) + wide(F.carrot, 9, 3) + wide(F['frozen-peas'], 26, 8) + cheesy(70),
+  'tuna-pasta-bake': () => crust('#fbe3a4', '#e6b053') + wide(F.pasta, 40, 4) + wide(F.tuna, 9, 3) + wide(F.sweetcorn, 26, 8) + wide(F['frozen-peas'], 20, 6) + cheesy(50),
+  'potato-mince-bake': () => V.dish('#c9803a') + discs('#fbdc82', '#d39a35') + wide(F.courgette, 8, 3) + cheesy(70) + wide(F['beef-mince'], 10, 6),
+  'salmon-potato-bake': () => V.dish('#fff0cf') + wide(F.spinach, 13, 3) + wide(F.potato, 15, 5) + [[110, 150, 12], [230, 135, -10], [165, 235, 6], [290, 245, -14]].map(([x, y, a]) => F.salmon.draw(x, y, a)).join('') + wide(F.dill, 7, 6) + cheesy(26),
+  'lasagne-homemade': () => V.dish('#c9502f') + slab('#f7c65a', '#8f2a1a', '#d98a2e', 168)(118, 196, 0) + slab('#f7c65a', '#8f2a1a', '#d98a2e', 128)(284, 208, 5) + wide(F['grated-cheese'], 40, 5),
+  'lasagne-spinach': () => V.dish('#6da252') + slab('#fdeeb8', '#2f7a42', '#e9b655', 168)(118, 196, 0) + slab('#fdeeb8', '#2f7a42', '#e9b655', 128)(284, 208, 5) + wide(F.spinach, 5, 9) + wide(F.ricotta, 5, 4),
+  'cottage-pie': () => crust('#f8d777', '#e0a03c', 10) + [110, 145, 180, 215, 250, 285].map((y, i) => ln('M0 0Q25-14 50 0T100 0T150 0T200 0T250 0T300 0', i % 2 ? '#d99a38' : '#fff0b4', 6, 50, y)).join('') + pa('M0-6Q40-22 92-2 104 44 70 66 20 74 0 66Z', '#7a4526', 36, 244) + scatter(F['frozen-peas'], 8, { cx: 82, cy: 280, r: 32 }, 4) + scatter(F.carrot, 3, { cx: 84, cy: 278, r: 34 }, 2),
+  'french-potatoes': () => V.dish('#fbe6ae') + discs('#fbdc82', '#dca741') + [[105, 140, 10], [215, 165, -20], [310, 230, 30], [135, 255, -10]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) scale(.72)">${eggHalf(0, 0, a)}</g>`).join('') + wide(F.ham, 9, 6) + cheesy(40),
+  'chicken-rice-bake': () => crust('#fbeec8', '#edc878', 8) + wide(F.rice, 150, 4) + wide(F.broccoli, 9, 3) + wide(F.chicken, 12, 8) + cheesy(40),
+  'couscous-bake': () => V.dish('#f0c86c') + wide(F.couscous, 260, 4) + wide(F.courgette, 9, 3) + wide(F.pepper, 9, 8) + wide(F.chickpeas, 16, 6) + wide(F.feta, 15, 9),
+  'rice-nakyp': () => crust('#fff1cf', '#f2c873', 12) + wide(F['milk-rice'], 150, 4) + wide(F.apricots, 14, 3) + scatter(F['icing-sugar'], 70, OVAL, 5),
+  zemlovka: () => V.dish('#fbe7b8') + [0, 1, 2].flatMap((j) => [0, 1, 2, 3].map((i) => `<g transform="translate(${86 + i * 76} ${122 + j * 76}) scale(.72)">${zopfSlice(0, 0, j % 2 ? 12 : -10)}</g>`)).join('') + wide(F.apple, 10, 3) + wide(F.raisins, 14, 8) + scatter(F['cinnamon-sugar'], 80, OVAL, 5),
+  'salmon-tray': () => trayOf(() => '') + wide(F['oven-potatoes'], 17, 4) + wide(F.courgette, 8, 3) + wide(F.pepper, 8, 8) + [[120, 165, 8], [245, 150, -12], [200, 252, 10]].map(([x, y, a]) => F.salmon.draw(x, y, a)).join('') + lemon(318, 262, 0),
+  'salmon-wraps': () => V.plate() + wrapsOf('#ff9a74') + scatter(F.rocket, 4, { cx: 302, cy: 116, r: 44 }, 5) + scatter(F.cucumber, 3, { cx: 120, cy: 118, r: 26 }, 4),
+  'fish-finger-wraps': () => V.plate() + wrapsOf('#eda63c', 2) + finger(150, 118, -12) + finger(238, 104, -8) + scatter(F.sweetcorn, 12, { cx: 300, cy: 175, r: 36 }, 4) + scatter(F.lettuce, 2, { cx: 285, cy: 300, r: 30 }, 2),
+  'hoisin-wraps': () => V.plate() + wrapsOf('#8a4322') + scatter(F.cucumber, 4, { cx: 300, cy: 118, r: 42 }, 4) + scatter(F['spring-onion'], 14, { cx: 200, cy: 210, r: 100 }, 6),
+  'crumbed-fish': (r: Recipe) => V.plate() + pieces(items(r, ['cod', 'breadcrumbs', 'parmesan', 'butter', 'lemon', 'oil']), { cx: 200, cy: 246, r: 104 }) + [[150, 135, -8], [238, 158, 10]].map(([x, y, a]) => fillet('#e9a943', '#f8d78e', '#a9661a')(x, y, a)).join('') + scatter(food(dot('#b9772e', 3), 6, 1, 1), 40, { cx: 195, cy: 146, r: 80 }, 3) + lemon(300, 215, 0),
+  'steamer-dumplings': () => V.plate() + el(140, 262, 70, 58, '#efeadd') + scatter(F.rice, 90, { cx: 140, cy: 262, r: 66 }, 4) + [[125, 130, -14], [205, 112, 6], [165, 188, -4], [252, 172, 12]].map(([x, y, a]) => plump(x, y, a)).join('') + [[262, 262, 20], [215, 290, -14]].map(([x, y, a]) => pakChoi(x, y, a)).join('') + scatter(F.carrot, 5, { cx: 305, cy: 225, r: 40 }, 3) + little(308, 130, 34, '#5b2f18'),
+  'coconut-chicken-curry': (r: Recipe) => riceSide(r, '#f0b83c', true),
+  'cod-coconut-curry': (r: Recipe) => riceSide(r, '#f0b83c', true),
+  'red-lentil-dal': (r: Recipe) => riceSide(r, '#e8953a', true) + `<g transform="translate(262 185) scale(.62)">${dollop()(0, 0, 0)}</g>`,
+  'teriyaki-chicken': (r: Recipe) => riceSide(r, glazed),
+  'teriyaki-salmon': (r: Recipe) => V.plate() + el(142, 158, 88, 78, '#efeadd') + scatter(F.rice, 130, { cx: 142, cy: 156, r: 84 }, 4) + pieces(items(r, ['rice', 'salmon', 'soy-sauce', 'honey', 'ginger', 'oil', 'cornflour']), { cx: 262, cy: 145, r: 72 }, 0.7) + [[165, 262, -8], [262, 238, 10]].map(([x, y, a]) => fillet('#c4602a', '#f0a066', '#7a3414')(x, y, a)).join('') + scatter(food(rice('#fff3d0', '#d9b978'), 8, 4, 1), 14, { cx: 215, cy: 250, r: 84 }, 4),
+  'tofu-soy-rice': (r: Recipe) => riceSide(r, glazed),
+  'soy-beef-rice': (r: Recipe) => riceSide(r, glazed) + scatter(F.cucumber, 5, { cx: 120, cy: 285, r: 42 }, 4),
+  'chocolate-raspberry-tart': () => cake('#9a6330', '#4d2a18', scatter(food(blob('#fffaf2', '#fff'), 34, 1, 1), 15, { ...round, r: 118 }, 5) + scatter(F.raspberries, 40, { ...round, r: 136 }, 3)),
+  'apricot-waehe': () => V.tin('#ffe3a0') + [[0, 0], ...Array.from({ length: 7 }, (_, i) => [Math.cos(i * 0.898) * 58, Math.sin(i * 0.898) * 58]), ...Array.from({ length: 13 }, (_, i) => [Math.cos(i * 0.483) * 116, Math.sin(i * 0.483) * 116])].map(([x, y], i) => apricot(200 + x, 200 + y, i * 28)).join(''),
+  tiramisu: () => V.dish('#fff4dc') + `<g>${wide(food(blob('#fffaf0', '#fff'), 34, 1, 1), 20, 4)}</g>` + box(202, 203, 322, 238, 24, '#6b3d22') + wide(food(dot('#8a5633', 3), 6, 1, 1), 220, 5) + wide(food(dot('#4a2814', 3), 6, 1, 1), 160, 8) + box(292, 274, 142, 96, 8, '#fff') + box(296, 278, 128, 82, 6, '#e8d3ab') + ladyfinger(296, 262, 0) + ladyfinger(296, 294, 0),
+  'ginger-oat-cookies': () => trayOf(cookie),
+  'engadiner-nusstorte': () => cake('#b9772e', '#e2a950', [-96, -48, 0, 48, 96].map((d) => ln(`M${d}-${n1(Math.sqrt(130 ** 2 - d ** 2))}V${n1(Math.sqrt(130 ** 2 - d ** 2))}`, '#c98a36', 4, 200, 200) + ln(`M-${n1(Math.sqrt(130 ** 2 - d ** 2))} ${d}H${n1(Math.sqrt(130 ** 2 - d ** 2))}`, '#f3c878', 4, 200, 200)).join('') + pa('M0 0L150 40A156 156 0 0 1 108 112Z', '#8f4f1c', 200, 200) + scatter(F['walnut-pieces'], 9, { cx: 285, cy: 252, r: 36 }, 4)),
+  'yoghurt-strawberry-cake': () => box(208, 214, 356, 296, 22, SH) + box(200, 200, 356, 296, 22, '#fff') + box(202, 204, 316, 256, 14, '#c98a3a') + box(200, 200, 312, 250, 14, '#f3c676') + wide(food(dot('#fbe0a6', 5), 10, 1, 1), 60, 6) + wide(F.strawberries, 24, 3) + wide(F['icing-sugar'], 80, 5),
+  'orange-guetzli': () => trayOf(guetzli),
+});
+
+const stoveWith = (top: string[]) => V.oven() + box(200, 300, 270, 10, 5, '#8a4b12') + pa('M-112 0H112L98 38H-98Z', '#4a4d52', 200, 260) + box(200, 254, 228, 24, 12, '#e2a040') + [120, 155, 190, 225, 260, 290].map((x, k) => el(x, 246, 17, 8, top[k % 3])).join('');
+/** The tool and the colour for each baking step. */
+const dough = (r: Recipe) => (r.ingredients.some((i) => i.id === 'muscovado') ? '#d9a467' : r.id === 'orange-guetzli' ? '#ffc676' : '#f6dca4');
+function bakingStep(r: Recipe, s: Step, list: Item[]): string | null {
+  const flat = r.ingredients.some((i) => i.id === 'flour'), biscuits = /cookies|guetzli/.test(r.id);
+  const seen = list.filter((i) => !['flour', 'salt', 'water', 'milk', 'vinegar', 'cream', 'sugar', 'icing-sugar', 'baking-powder', 'cornflour'].includes(i.id));
+  if (s.picture === 'bake') return stoveWith([biscuits ? '#d79a50' : '#e9b45c', '#f6d08a', r.id.startsWith('choc') ? '#7a4a2c' : '#e9b45c']);
+  if (s.picture === 'mix') return V.bowl(flat ? dough(r) : r.id === 'tiramisu' ? '#fff6df' : '#8a5a38') + pieces(seen, round, 0.45, 4) + spoon;
+  if (s.picture === 'whisk') return V.bowl(seen.some((i) => i.id === 'dark-chocolate') ? '#6b3d22' : seen.some((i) => i.id === 'cream') || !seen.length ? '#fffaf0' : '#ffe9ae', '#3a3a3c') + swirl('rgba(255,255,255,.6)') + whisk;
+  if (s.picture === 'scoop' && biscuits) return trayOf((x, y) => ball(dough(r), '#b9813c', '#ffeccb', 26)(x, y, 0));
+  if (s.picture === 'spread') return r.id === 'tiramisu' || r.id === 'yoghurt-strawberry-cake' ? V.dish(r.id === 'tiramisu' ? '#fff6df' : dough(r)) + pieces(seen, OVAL, 0.6, 3) : V.tin(flat ? dough(r) : '#6b3d22') + pieces(seen, round, 0.7, 3);
+  if (s.picture === 'soak') return biscuits ? trayOf((x, y) => ball(dough(r), '#b9813c', '#ffeccb', 26)(x, y, 0)) : V.dish('#8d5a35') + [0, 1, 2, 3, 4, 5].map((i) => ladyfinger(120 + (i % 2) * 150, 130 + Math.floor(i / 2) * 66, 0)).join('');
+  if (s.picture === 'simmer' || s.picture === 'boil') return V.pot('#c9782a') + pieces(seen.filter((i) => i.id !== 'butter'), round, 0.6) + scatter(food(bubble, 14, 5, 1), 12, round, 2);
+  return null;
+}
+
 /** What fills a breakfast bowl. */
 function creamy(r: Recipe): string {
   const has = (...x: string[]) => r.ingredients.some((i) => x.includes(i.id));
@@ -380,6 +470,7 @@ export function stepArt(r: Recipe, index: number): string {
   const list = (ids: string[]): Item[] => [...new Set(ids)].filter((id) => F[id] || STRANDS[id]).map((id) => ({ id, g: grams.get(id) ?? 20 }));
   const own = list(s.uses.filter((id) => !['butter', 'garlic', 'lemon'].includes(id) || s.uses.length === 1));
   const now = own.some((i) => i.id !== 'butter') ? own : [...list(before).slice(-4), ...own];
+  if (r.meal === 'baking') { const art = bakingStep(r, s, list(s.uses)); if (art) return art; }
   const early = r.meal === 'breakfast';
   const wet = early ? creamy(r) : sauce(s.picture === 'toss' ? [...before, ...s.uses] : s.uses.length ? s.uses : before);
   const dry = now.filter((i) => !STRANDS[i.id]);
@@ -414,7 +505,7 @@ export function stepArt(r: Recipe, index: number): string {
     case 'blend': return V.pot(SOUP[r.id] ?? wet ?? '#f3d98a') + swirl('rgba(255,255,255,.5)') + blender;
     case 'grill': return V.grill() + pieces(dry, { cx: 200, cy: 200, r: 138 }, 0.8);
     case 'squeeze': return V.bowl('#fff6b8') + lemon(165, 180, 0) + lemon(240, 235, 40);
-    case 'bake': return V.oven() + box(200, 300, 270, 10, 5, '#8a4b12') + pa('M-112 0H112L98 38H-98Z', '#4a4d52', 200, 260) + box(200, 254, 228, 24, 12, '#e2a040') + [120, 155, 190, 225, 260, 290].map((x, k) => el(x, 246, 17, 8, ['#ffd565', '#6dbb45', '#ff9a35'][k % 3])).join('');
+    case 'bake': return stoveWith(['#ffd565', '#6dbb45', '#ff9a35']);
     default: return V.plate() + fill(round);
   }
 }

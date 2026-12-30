@@ -8,7 +8,7 @@ const out = process.argv[2]; mkdirSync(out, { recursive: true });
 const server = await preview({ preview: { port: 4174 }, logLevel: 'error' });
 const browser = await chromium.launch(), bad = [];
 const url = 'http://localhost:4174/';
-const pages = { home: ['home', '.idea'], shelf: ['home', '.idea'], find: ['all', '.card'], filters: ['all', '.card'], group: ['group-vegan', '.card'], recipe: ['halloumi-couscous', '.hero'], method: ['halloumi-couscous', '.hero'], health: ['halloumi-couscous', '.hero'], tabs: ['carbonara', '.hero'], start: ['halloumi-couscous-cook', '.cook'], cook: ['halloumi-couscous-cook', '.cook'], settings: ['settings', 'main'], kitchen0: ['kitchen', '.top'], kitchen: ['kitchen', '.top'], pick: ['kitchen', '.top'], plan0: ['plan', '.days'], plan: ['plan', '.days'], choose: ['plan', '.days'], shopping: ['shopping', '.shop'], shopping2: ['shopping', '.shop'], evening: ['chilli-con-carne', '.hero'], bhome: ['home', '.idea'], bshelf: ['home', '.idea'], bfind: ['all', '.card'], bfilters: ['all', '.card'], brecipe: ['yoghurt-muesli-fruit', '.hero'], bcook: ['scrambled-eggs-cook', '.cook'], bgroup: ['group-evening-before', '.card'], bkitchen: ['kitchen', '.top'] };
+const pages = { home: ['home', '.idea'], shelf: ['home', '.idea'], find: ['all', '.card'], filters: ['all', '.card'], group: ['group-vegan', '.card'], recipe: ['halloumi-couscous', '.hero'], method: ['halloumi-couscous', '.hero'], health: ['halloumi-couscous', '.hero'], tabs: ['carbonara', '.hero'], start: ['halloumi-couscous-cook', '.cook'], cook: ['halloumi-couscous-cook', '.cook'], settings: ['settings', 'main'], kitchen0: ['kitchen', '.top'], kitchen: ['kitchen', '.top'], pick: ['kitchen', '.top'], plan0: ['plan', '.days'], plan: ['plan', '.days'], choose: ['plan', '.days'], shopping: ['shopping', '.shop'], shopping2: ['shopping', '.shop'], evening: ['chilli-con-carne', '.hero'], bhome: ['home', '.idea'], bshelf: ['home', '.idea'], bfind: ['all', '.card'], bfilters: ['all', '.card'], brecipe: ['yoghurt-muesli-fruit', '.hero'], bcook: ['scrambled-eggs-cook', '.cook'], bgroup: ['group-evening-before', '.card'], bkitchen: ['kitchen', '.top'], cakes: ['home', '.idea'], cakefind: ['all', '.card'], cake: ['engadiner-nusstorte', '.hero'], cakecook: ['tiramisu-cook', '.cook'], steamer: ['steamer-dumplings', '.hero'], asian: ['group-asian', '.card'], bakes: ['group-bakes', '.card'], guide: ['healthy', '.guide'], edit: ['roesti-bacon-egg-edit', 'main'] };
 async function run(width, height, dark) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'light' : 'dark', reducedMotion: 'reduce' });
   // The device asks for the opposite, to prove that only the setting counts.
@@ -22,6 +22,7 @@ async function run(width, height, dark) {
     if (name === 'filters') { await page.click('.slide >> text=Vegetarian'); await page.click('.filterbtn'); }
     if (name === 'health') await page.click('.hero .plain');
     if (name === 'bhome') await page.click('.meal >> text=Breakfast');
+    if (name === 'cakes') await page.click('.meal >> text=Baking');
     if (name === 'bfilters') await page.click('.filterbtn');
     if (name === 'shelf' || name === 'bshelf') await page.evaluate(() => scrollTo(0, 900));
     if (name === 'method') await page.evaluate(() => document.querySelector('.steps').scrollIntoView());

@@ -31,7 +31,7 @@ export function Healthy() {
       <div class="wrap">
         {g.sections.map((s) => <section id={`g-${s.id}`}><h2>{s.title}</h2>{s.text.map((t) => <p>{t}</p>)}
           {s.points.length > 0 && <ol class="points">{s.points.map((p) => <li><div><h3>{p.title}</h3><p>{p.text}</p></div></li>)}</ol>}</section>)}
-        <section id="g-compare"><h2>Side by side</h2>{g.comparisons.map((c) => <article class="versus"><h3>{c.title}</h3><div class="sides"><Plate s={c.better} good /><Plate s={c.worse} good={false} /></div><p class="lesson">{c.lesson}</p></article>)}</section>
+        <section id="g-compare"><h2>Side by side</h2><p>Estimates for one adult portion. Added sugar includes honey and fruit juice, and dishes without a drawing are typical shop values.</p>{g.comparisons.map((c) => <article class="versus"><h3>{c.title}</h3><div class="sides"><Plate s={c.better} good /><Plate s={c.worse} good={false} /></div><p class="lesson">{c.lesson}</p></article>)}</section>
         <section id="g-avoid"><h2>What to eat less of</h2><ul class="avoid">{g.avoid.map((a) => <li><h3>{a.food}</h3><p>{a.why}</p><p><b>Instead: </b>{a.instead}</p></li>)}</ul></section>
         <section id="g-week"><h2>A balanced week</h2><ul class="rules">{g.week_rules.map((x) => <li><Icon name="check" />{x}</li>)}</ul>
           <ul class="days">{g.week.map((d) => <li><h2>{d.day}</h2><Meal id={d.breakfast} label="Breakfast" /><Meal id={d.dinner} text={d.dinner_text} label="Dinner" /><p class="small">{d.why}</p></li>)}</ul></section>

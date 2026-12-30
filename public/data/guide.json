@@ -1,0 +1,529 @@
+{
+ "intro": "Healthy eating does not mean perfect dinners. It means that most plates in a normal week hold plenty of vegetables, a filling starchy food and some protein, and that sweets, sausages and ready meals stay the exception. The amounts below come from Swiss recommendations for healthy adults. Children need smaller portions and can go by their appetite.",
+ "sections": [
+  {
+   "id": "plate",
+   "title": "The balanced plate",
+   "text": [
+    "Picture the plate in five parts. Two fifths are vegetables, salad or fruit. Two fifths are starchy foods such as potatoes, rice, pasta, couscous or bread. One fifth is a source of protein.",
+    "It is a guide for adults, not a strict rule. What counts is the balance over a whole day or week, and children do not need to eat in these proportions."
+   ],
+   "points": [
+    {
+     "title": "Vegetables and fruit",
+     "text": "Five portions a day for adults, three of vegetables and two of fruit. One portion is 120 g, about a handful. Frozen vegetables count just the same."
+    },
+    {
+     "title": "Starchy foods",
+     "text": "Three portions a day, at least half of them whole grain. One portion is 75 to 125 g bread, 200 to 300 g potatoes, or 45 to 75 g dry pasta, rice or couscous."
+    },
+    {
+     "title": "Protein",
+     "text": "One portion a day of pulses, eggs, fish, tofu or meat, taking turns, plus two to three portions of milk, yoghurt or cheese."
+    },
+    {
+     "title": "Fats and nuts",
+     "text": "About two tablespoons of vegetable oil a day, half of it rapeseed oil, and a small handful of unsalted nuts. Butter in small amounts. Give small children nuts only ground or as a smooth spread."
+    }
+   ]
+  },
+  {
+   "id": "dinner",
+   "title": "What makes a healthy dinner",
+   "text": [
+    "A good weekday dinner needs only three things: a vegetable, a filler and a protein. If one is missing, add it from the freezer or a tin instead of changing the recipe."
+   ],
+   "points": [
+    {
+     "title": "Start with the vegetable",
+     "text": "Aim for one to two portions per adult. Peas, green beans, broccoli and raw carrot sticks need almost no work."
+    },
+    {
+     "title": "Let the protein take turns",
+     "text": "Fish once or twice a week, pulses at least once, meat two to three times at most, eggs or cheese on the other days."
+    },
+    {
+     "title": "Choose fillers that fill",
+     "text": "Potatoes, wholegrain bread, bulgur and pulses bring fibre and keep everyone full for longer. Mixing half white and half wholegrain pasta is a gentle start."
+    },
+    {
+     "title": "Go easy on cream and cheese",
+     "text": "They belong in many good dishes. Half cream, half milk, or a smaller amount of strong cheese gives the same taste with less saturated fat."
+    }
+   ]
+  },
+  {
+   "id": "breakfast",
+   "title": "What makes a healthy breakfast",
+   "text": [
+    "A good breakfast has a whole grain, some protein and a piece of fruit or some vegetables. It does not need added sugar, because ripe fruit is sweet enough.",
+    "It can be the same every weekday. A good habit is worth more than variety in the morning."
+   ],
+   "points": [
+    {
+     "title": "Whole grain",
+     "text": "Oats, unsweetened müsli or wholegrain bread."
+    },
+    {
+     "title": "Protein",
+     "text": "Milk, plain yoghurt, skyr, quark, eggs, or a spoonful of nut butter."
+    },
+    {
+     "title": "Fruit or vegetables",
+     "text": "Banana, berries, apple or mango in the bowl; cucumber, peppers or radishes with bread."
+    },
+    {
+     "title": "Water, milk or unsweetened tea",
+     "text": "Juice contains about as much sugar as a soft drink. Whole fruit is the better choice."
+    }
+   ]
+  },
+  {
+   "id": "children",
+   "title": "Eating with small children",
+   "text": [
+    "Swiss advice for children aged four to six follows the same pattern in smaller portions. A vegetable portion is about 70 g, a fruit portion about 100 g and a protein portion about 50 g."
+   ],
+   "points": [
+    {
+     "title": "You decide what, they decide how much",
+     "text": "Put balanced food on the table and let children judge how hungry they are. Nobody has to finish a plate."
+    },
+    {
+     "title": "Offer it again",
+     "text": "New foods often need many tries. Put a small amount next to something they know, without pressure."
+    },
+    {
+     "title": "No food as a reward",
+     "text": "Dessert as a prize makes vegetables look like a chore. One small sweet or salty snack a day at most is a good limit."
+    },
+    {
+     "title": "Less salt",
+     "text": "British advice is no more than 3 g of salt a day at the age of four to six, half the limit for adults. Season lightly in the pan and add salt at the table for the adults."
+    }
+   ]
+  },
+  {
+   "id": "sugar",
+   "title": "Sugar",
+   "text": [
+    "The World Health Organization advises keeping free sugars below 10% of energy, and ideally below 5%, which is about 25 g or six teaspoons a day for an adult. Free sugars are all added sugars plus honey, syrup and fruit juice. The sugar in whole fruit and plain milk does not count."
+   ],
+   "points": [
+    {
+     "title": "Sweet dinners are fine",
+     "text": "Milk rice, pancakes and poppy seed dishes can have a fixed place, about once a week. Halve the sugar, add plenty of fruit and a source of protein such as quark."
+    },
+    {
+     "title": "Look at sauces and yoghurts",
+     "text": "Sweet-and-sour sauce, ketchup, flavoured yoghurt and crunchy müsli often hold more sugar than you would expect."
+    }
+   ]
+  },
+  {
+   "id": "processed",
+   "title": "Processed food",
+   "text": [
+    "Frozen peas, tinned beans, plain yoghurt and pasta are processed too, and they are excellent. The ones to limit have long ingredient lists with a lot of salt, sugar or saturated fat, such as sausages, nuggets, ready meals and sweets.",
+    "This is why these ingredients lower the healthiness score in this cookbook. The recipes stay as they are: a packet of rösti with an egg and vegetables is a perfectly good dinner now and then."
+   ],
+   "points": []
+  }
+ ],
+ "avoid": [
+  {
+   "food": "Sausages, ham, bacon and salami",
+   "why": "A lot of salt and saturated fat. Swiss advice is at most once a week.",
+   "instead": "Eggs, tinned tuna, hummus or fresh meat. Or half the bacon and more vegetables."
+  },
+  {
+   "food": "Sweet drinks and juice",
+   "why": "Much sugar that does not fill you up.",
+   "instead": "Water, unsweetened tea, or water with slices of fruit."
+  },
+  {
+   "food": "Sweetened cereals and crunchy müsli",
+   "why": "Often a fifth sugar, with little protein.",
+   "instead": "Oats or unsweetened müsli with fruit."
+  },
+  {
+   "food": "Flavoured yoghurt",
+   "why": "Often three to four teaspoons of added sugar in a pot.",
+   "instead": "Plain yoghurt with berries or mashed banana."
+  },
+  {
+   "food": "Chocolate spread and jam every day",
+   "why": "More than half of it is sugar.",
+   "instead": "Nut butter with banana, cream cheese with cucumber. Keep jam for the weekend."
+  },
+  {
+   "food": "Nuggets, frozen pizza and ready meals",
+   "why": "Much salt and few vegetables.",
+   "instead": "Baked fish with crumbs, pita pizzas or a homemade bake from the day before."
+  },
+  {
+   "food": "Sweet jar sauces",
+   "why": "One jar can hold more than 50 g of sugar.",
+   "instead": "Soy sauce, a little honey and ginger. It takes one minute."
+  },
+  {
+   "food": "White bread, buns and toast as the standard",
+   "why": "Little fibre, so hunger comes back sooner.",
+   "instead": "Wholegrain bread on weekdays, Zopf at the weekend."
+  },
+  {
+   "food": "Salty snacks and sweets between meals",
+   "why": "They replace the food children need at dinner.",
+   "instead": "Fruit, raw vegetables, plain yoghurt or a piece of bread."
+  }
+ ],
+ "comparisons": [
+  {
+   "meal": "breakfast",
+   "title": "The classic cereal bowl",
+   "better": {
+    "name": "Porridge with banana and blueberries",
+    "recipe": "porridge-banana-berries",
+    "kcal": 430,
+    "protein_g": 15,
+    "fibre_g": 11,
+    "sugar_added_g": 0,
+    "why": [
+     "Oats bring whole grain and fibre",
+     "The banana sweetens it, so no sugar is needed",
+     "Takes about seven minutes"
+    ]
+   },
+   "worse": {
+    "name": "Chocolate cereal with milk and a glass of juice",
+    "recipe": null,
+    "kcal": 360,
+    "protein_g": 10,
+    "fibre_g": 4,
+    "sugar_added_g": 29,
+    "why": [
+     "Most of the sugar comes from the cereal and the juice",
+     "Little fibre, so hunger comes back early"
+    ]
+   },
+   "lesson": "Warm oats with fruit are just as sweet to a child, without added sugar."
+  },
+  {
+   "meal": "breakfast",
+   "title": "Yoghurt is not always yoghurt",
+   "better": {
+    "name": "Greek yoghurt with müsli and fruit",
+    "recipe": "yoghurt-muesli-fruit",
+    "kcal": 390,
+    "protein_g": 14,
+    "fibre_g": 6,
+    "sugar_added_g": 0,
+    "why": [
+     "Plain yoghurt and unsweetened müsli contain no added sugar",
+     "Fresh fruit adds sweetness and fibre"
+    ]
+   },
+   "worse": {
+    "name": "Fruit yoghurt with crunchy müsli",
+    "recipe": null,
+    "kcal": 430,
+    "protein_g": 11,
+    "fibre_g": 5,
+    "sugar_added_g": 27,
+    "why": [
+     "Both the yoghurt and the müsli are sweetened",
+     "No fresh fruit"
+    ]
+   },
+   "lesson": "Buy it plain and add the fruit yourself."
+  },
+  {
+   "meal": "breakfast",
+   "title": "Something on bread",
+   "better": {
+    "name": "Toast with peanut butter and banana",
+    "recipe": "peanut-banana-toast",
+    "kcal": 480,
+    "protein_g": 17,
+    "fibre_g": 10,
+    "sugar_added_g": 0,
+    "why": [
+     "Wholegrain bread and nut butter keep you full",
+     "Banana replaces the jam"
+    ]
+   },
+   "worse": {
+    "name": "Bread or Zopf with butter and jam",
+    "recipe": "bread-butter-jam",
+    "kcal": 540,
+    "protein_g": 13,
+    "fibre_g": 4,
+    "sugar_added_g": 17,
+    "why": [
+     "White flour, butter and jam",
+     "Lovely at the weekend, less good as a daily habit"
+    ]
+   },
+   "lesson": "Keep the bread, change what goes on it."
+  },
+  {
+   "meal": "dinner",
+   "title": "Sweet Asian sauce",
+   "better": {
+    "name": "Teriyaki chicken with rice and broccoli",
+    "recipe": "teriyaki-chicken",
+    "kcal": 560,
+    "protein_g": 41,
+    "fibre_g": 7,
+    "sugar_added_g": 8,
+    "why": [
+     "A quick sauce from soy sauce and a little honey",
+     "A whole head of broccoli",
+     "Soy sauce is salty, so measure it, and give small children less sauce"
+    ]
+   },
+   "worse": {
+    "name": "Uncle Ben’s with chicken and rice",
+    "recipe": "sweet-sour-chicken",
+    "kcal": 600,
+    "protein_g": 35,
+    "fibre_g": 4,
+    "sugar_added_g": 19,
+    "why": [
+     "The jar brings most of the sugar",
+     "Fewer vegetables"
+    ]
+   },
+   "lesson": "The same idea and the same time, with less than half the added sugar. If you use the jar, use half of it."
+  },
+  {
+   "meal": "dinner",
+   "title": "Something crunchy",
+   "better": {
+    "name": "Baked fish with a crunchy crumb, potatoes and carrots",
+    "recipe": "crumbed-fish",
+    "kcal": 570,
+    "protein_g": 42,
+    "fibre_g": 10,
+    "sugar_added_g": 0,
+    "why": [
+     "Fresh fish with a thin crust of crumbs and parmesan",
+     "Plain potatoes and carrots alongside"
+    ]
+   },
+   "worse": {
+    "name": "Chicken nuggets with oven potatoes and cucumber",
+    "recipe": "nuggets-potatoes",
+    "kcal": 640,
+    "protein_g": 26,
+    "fibre_g": 9,
+    "sugar_added_g": 0,
+    "why": [
+     "Both main parts are ready-made and already contain oil and salt",
+     "Good for a day when nothing else works"
+    ]
+   },
+   "lesson": "Crumbs on fresh fish take five minutes and give more protein with less processing."
+  },
+  {
+   "meal": "dinner",
+   "title": "Lasagne",
+   "better": {
+    "name": "Homemade lasagne",
+    "recipe": "lasagne-homemade",
+    "kcal": 630,
+    "protein_g": 35,
+    "fibre_g": 5,
+    "sugar_added_g": 0,
+    "why": [
+     "Carrots and passata in the sauce",
+     "More protein, and enough for two evenings"
+    ]
+   },
+   "worse": {
+    "name": "Frozen lasagne with salad",
+    "recipe": "lasagne",
+    "kcal": 530,
+    "protein_g": 25,
+    "fibre_g": 6,
+    "sugar_added_g": 1,
+    "why": [
+     "More than half the energy is highly processed",
+     "More salt"
+    ]
+   },
+   "lesson": "Cook it once at the weekend and you have your own ready meal for the next evening."
+  },
+  {
+   "meal": "dinner",
+   "title": "Pizza night",
+   "better": {
+    "name": "Pita pizzas",
+    "recipe": "pita-pizzas",
+    "kcal": 620,
+    "protein_g": 30,
+    "fibre_g": 7,
+    "sugar_added_g": 0,
+    "why": [
+     "You decide how much cheese and how many vegetables",
+     "Ready in 15 minutes"
+    ]
+   },
+   "worse": {
+    "name": "A frozen salami pizza each",
+    "recipe": null,
+    "kcal": 880,
+    "protein_g": 37,
+    "fibre_g": 8,
+    "sugar_added_g": 4,
+    "why": [
+     "A large portion with hardly any vegetables",
+     "Much salt and saturated fat"
+    ]
+   },
+   "lesson": "Children can top their own, and it is as quick as an oven pizza."
+  },
+  {
+   "meal": "dinner",
+   "title": "A quick cold dinner",
+   "better": {
+    "name": "Tuna and white bean salad with bread",
+    "recipe": "tuna-bean-salad",
+    "kcal": 480,
+    "protein_g": 34,
+    "fibre_g": 10,
+    "sugar_added_g": 0,
+    "why": [
+     "Fish and pulses in one bowl",
+     "Plenty of fibre and protein"
+    ]
+   },
+   "worse": {
+    "name": "Frankfurters with bread and vegetable sticks",
+    "recipe": "frankfurters-bread",
+    "kcal": 520,
+    "protein_g": 22,
+    "fibre_g": 7,
+    "sugar_added_g": 0,
+    "why": [
+     "Sausages are high in salt and saturated fat",
+     "The vegetable sticks are what makes this dinner better"
+    ]
+   },
+   "lesson": "Both take ten minutes. Keep sausages to about once a week."
+  },
+  {
+   "meal": "dinner",
+   "title": "A sweet dinner",
+   "better": {
+    "name": "Milk rice with fruit",
+    "recipe": "milk-rice",
+    "kcal": 540,
+    "protein_g": 17,
+    "fibre_g": 4,
+    "sugar_added_g": 6,
+    "why": [
+     "Milk gives protein",
+     "The fruit does most of the sweetening"
+    ]
+   },
+   "worse": {
+    "name": "Apricot dumplings",
+    "recipe": "apricot-dumplings",
+    "kcal": 580,
+    "protein_g": 15,
+    "fibre_g": 5,
+    "sugar_added_g": 11,
+    "why": [
+     "Ready-made, with sugar in the filling and on top",
+     "No fresh fruit"
+    ]
+   },
+   "lesson": "Sweet dinners work well when milk, quark or yoghurt and fresh fruit are the main part."
+  }
+ ],
+ "week": [
+  {
+   "day": "Monday",
+   "breakfast": "porridge-banana-berries",
+   "dinner": "red-lentil-bolognese",
+   "dinner_text": null,
+   "why": "Pulses in a sauce children know. No meat."
+  },
+  {
+   "day": "Tuesday",
+   "breakfast": "porridge-banana-berries",
+   "dinner": "steamer-salmon-rice",
+   "dinner_text": null,
+   "why": "Fish day, straight from the steamer."
+  },
+  {
+   "day": "Wednesday",
+   "breakfast": "porridge-banana-berries",
+   "dinner": "steamer-vegetables-eggs",
+   "dinner_text": null,
+   "why": "Eggs and a lot of vegetables."
+  },
+  {
+   "day": "Thursday",
+   "breakfast": "porridge-banana-berries",
+   "dinner": "teriyaki-chicken",
+   "dinner_text": null,
+   "why": "Meat day, with a whole head of broccoli."
+  },
+  {
+   "day": "Friday",
+   "breakfast": "porridge-banana-berries",
+   "dinner": "rice-nakyp",
+   "dinner_text": null,
+   "why": "Sweet dinner with quark and fruit. Put raw vegetables on the table first."
+  },
+  {
+   "day": "Saturday",
+   "breakfast": "weekend-bakery-spread",
+   "dinner": null,
+   "dinner_text": "A free evening: eat out, barbecue or raclette",
+   "why": "Room for whatever you feel like, including the favourites that score low."
+  },
+  {
+   "day": "Sunday",
+   "breakfast": "banana-pancakes",
+   "dinner": "baked-potatoes",
+   "dinner_text": null,
+   "why": "Hardly any work: potatoes from the oven with quark and beans."
+  }
+ ],
+ "week_rules": [
+  "Vegetables or fruit at every meal.",
+  "Fish once or twice.",
+  "Pulses at least once, better twice.",
+  "Meat two to three times at most, and sausages, ham or bacon no more than once.",
+  "Eggs or cheese on the other evenings.",
+  "One sweet dinner, with fruit and a source of protein.",
+  "Whole grain at least once a day, which breakfast already covers.",
+  "One bake that lasts two evenings makes the week easier.",
+  "In summer, swap the porridge for Greek yoghurt with müsli and fruit."
+ ],
+ "sources": [
+  {
+   "title": "Swiss dietary recommendations, short version (Swiss Society for Nutrition)",
+   "url": "https://www.sge-ssn.ch/media/hnao32mw/schweizer-ernaehrungsempfehlungen_kurzversion_en.pdf"
+  },
+  {
+   "title": "The balanced plate, questions and answers, in German (Federal Food Safety and Veterinary Office)",
+   "url": "https://www.blv.admin.ch/dam/de/sd-web/NvRIngPyBA2a/faq-ausgewogene-teller-de.pdf"
+  },
+  {
+   "title": "Nutrition for children, 2017 leaflet, in German (Swiss Society for Nutrition)",
+   "url": "https://www.sge-ssn.ch/media/Merkblatt_Ernaehrung_von_Kindern_2017.pdf"
+  },
+  {
+   "title": "Sugars intake for adults and children (World Health Organization)",
+   "url": "https://who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children"
+  },
+  {
+   "title": "Salt in your diet (NHS)",
+   "url": "https://www.nhs.uk/live-well/eat-well/food-types/salt-in-your-diet/"
+  }
+ ]
+}

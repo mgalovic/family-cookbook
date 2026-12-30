@@ -155,7 +155,11 @@ export const groups: Group[] = [
   { meal: 'baking', id: 'best-bakes', title: 'The lighter ones', line: 'Less sugar and fat per piece', test: (r) => r.nutrition.kcal <= 250 },
 ];
 const mealOf = (g: Group): Meal => g.meal ?? 'dinner';
-export const inGroup = (g: Group, recipes: Recipe[]) => recipes.filter((r) => r.meal === mealOf(g) && g.test(r));
+/** The dishes of a group; for Asian dishes and bakes the home-made ones come before the ready-made. */
+export const inGroup = (g: Group, recipes: Recipe[]) => {
+  const list = recipes.filter((r) => r.meal === mealOf(g) && g.test(r));
+  return ['asian', 'bakes'].includes(g.id) ? list.sort((a, b) => Number(b.health.score >= 50) - Number(a.health.score >= 50)) : list;
+};
 export const groupsFor = (meal: Meal, recipes: Recipe[]) => groups.filter((g) => mealOf(g) === meal && inGroup(g, recipes).length > 1);
 
 export const seasonOf = (d: Date): Season => (['winter', 'spring', 'summer', 'autumn'] as const)[Math.floor(((d.getMonth() + 1) % 12) / 3)];

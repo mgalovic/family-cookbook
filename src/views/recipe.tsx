@@ -70,7 +70,7 @@ export function RecipeView({ r }: { r: Recipe }) {
       <header class="hero"><div class="wrap">
         <div class="hero-bar"><button class="round" aria-label="Back" onClick={() => goBack('home')}><Icon name="back" /></button><span><button class="round" aria-label="Edit recipe" onClick={() => go(`${r.id}-edit`)}><Icon name="edit" /></button><Heart r={r} /></span></div>
         <div class="txt"><h1>{r.title}</h1>{r.subtitle && <p class="lead">{r.subtitle}</p>}
-          <div class="tags"><button class="plain" onClick={() => setHealth(true)} aria-label="Show health details"><Health r={r} /></button><span class="pill">{timeText(r)}</span><span class="pill">{r.nutrition.kcal} kcal</span></div>
+          <div class="tags">{r.meal !== 'baking' && <button class="plain" onClick={() => setHealth(true)} aria-label="Show health details"><Health r={r} /></button>}<span class="pill">{timeText(r)}</span><span class="pill">{r.nutrition.kcal} kcal</span></div>
           <p class="facts">{difficulty[r.difficulty]}, {mess[r.mess].toLowerCase()}</p><PlanButton r={r} serves={servesOf(r)} /></div>
         <Dish r={r} />
       </div></header>

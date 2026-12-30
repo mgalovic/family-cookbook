@@ -49,7 +49,8 @@ export const Winner = () => (
     <circle cx="12" cy="12" r="8.6" fill="var(--winner)" /><path d="M7.8 12.300l3 3 5.4-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
 );
-export const Health = ({ r }: { r: Recipe }) => (
+/** Cakes and biscuits are treats, so they carry no rating. */
+export const Health = ({ r }: { r: Recipe }) => r.meal === 'baking' ? null : (
   <span class="pill">
     {r.health.winner ? <Winner /> : <i class={`dot h-${r.health.level}`} />}
     {r.health.winner ? 'Healthy winner' : `Health ${r.health.score}`}

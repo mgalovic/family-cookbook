@@ -53,7 +53,7 @@ export const clearFilters = () => { filters.value = { ...noFilters, text: filter
 export const activeCount = computed(() => countFilters(filters.value));
 /** Dinner or breakfast: which half of the book the pages show. */
 export const meal = saved<Meal>('meal', 'dinner');
-export const setMeal = (m: Meal) => { if (m !== meal.value) { filters.value = noFilters; meal.value = m; } };
+export const setMeal = (m: Meal) => { if (m !== meal.value) { filters.value = noFilters; meal.value = m; if (m === 'baking' && sort.value === 'healthy') sort.value = 'mixed'; } };
 export const book = computed(() => recipes.value.filter((r) => r.meal === meal.value));
 export const mealNoun: Record<Meal, string> = { dinner: 'dinner', breakfast: 'breakfast', baking: 'bake' };
 export const noun = (n: number, m: Meal = meal.value) => `${n} ${mealNoun[m]}${n === 1 ? '' : 's'}`;

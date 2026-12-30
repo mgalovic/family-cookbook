@@ -1,5 +1,6 @@
 // Clicks through the built app on a phone and a computer. Needs `npm run build` first.
 // Usage: PLAYWRIGHT=<path to playwright> node e2e/smoke.mjs [screenshot folder]
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 import assert from 'node:assert/strict';
@@ -16,6 +17,8 @@ async function open(width, height, options = {}) {
   const shot = async (name) => { await page.waitForTimeout(450); if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`); };
   return { page, shot };
 }
+const all = JSON.parse(readFileSync('public/data/recipes.json', 'utf8')), book = (all.recipes ?? all).filter((r) => r.meal !== 'breakfast' && r.meal !== 'baking');
+const dinners = String(book.length), mild = String(book.filter((r) => r.tomato === 'none').length);
 async function phone() {
   const { page, shot } = await open(390, 800, { hasTouch: true, isMobile: true });
   await page.goto(url); await page.waitForSelector('.idea'); await shot('p1-home');
@@ -25,9 +28,9 @@ async function phone() {
   await page.locator('.shelf').first().locator('.card a').first().click(); await page.waitForSelector('.hero'); await page.waitForFunction(() => scrollY === 0, null, { timeout: 2000 });
   await page.click('[aria-label=Back]'); await page.waitForSelector('.idea'); await page.waitForTimeout(200);
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 40, 'keeps its place');
-  await page.click('.tabbar >> text=Find'); await page.waitForSelector('.count'); assert.equal(await page.textContent('.count b'), '114');
-  await page.click('.slide >> text=No tomatoes'); assert.equal(await page.textContent('.count b'), '101'); await shot('p3-find');
-  await page.click('.note'); assert.equal(await page.textContent('.count b'), '114');
+  await page.click('.tabbar >> text=Find'); await page.waitForSelector('.count'); assert.equal(await page.textContent('.count b'), dinners);
+  await page.click('.slide >> text=No tomatoes'); assert.equal(await page.textContent('.count b'), mild); await shot('p3-find');
+  await page.click('.note'); assert.equal(await page.textContent('.count b'), dinners);
   await page.click('.filterbtn'); await page.fill('#ingredient-search', 'cuketa'); await page.locator('.found button', { hasText: /^With$/ }).first().click();
   await page.locator('.sheet button', { hasText: /^Vegetarian$/ }).click(); await shot('p4-filters');
   await page.locator('.sheet footer .solid').click(); assert.ok(+(await page.textContent('.count b')) > 4); await shot('p5-results');
