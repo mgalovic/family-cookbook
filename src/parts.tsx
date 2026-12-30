@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { artUrl, dishArt } from './art';
 import { levelLabel, totalMinutes } from './logic';
-import { book, favourites, filters, go, meal, now, recipes, setMeal, stopTimer, timers, toggleFavourite } from './store';
+import { book, favourites, filters, go, guide, meal, now, recipes, setMeal, stopTimer, timers, toggleFavourite } from './store';
 import type { Recipe } from './types';
 
 const paths = {
@@ -19,6 +19,7 @@ const paths = {
   forward: 'M4 12h15M13 5.500 19.500 12 13 18.500',
   up: 'M12 19.500V5M5.500 11.500 12 5l6.500 6.500', down: 'M12 4.500V19M5.500 12.500 12 19l6.500-6.500',
   edit: 'M4 20l1-4.500L16.500 4 20 7.500 8.500 19ZM14 6.500 17.500 10',
+  leaf: 'M4.500 20 13 11M7 17.300C2.500 9.500 9 4 20 4c.6 10.500-5 16.500-13 13.300Z',
   minus: 'M6 12h12', plus: 'M6 12h12M12 6v12', check: 'M5 12.5 10 17.5 19.5 7',
 };
 export const Icon = ({ name, fill }: { name: keyof typeof paths; fill?: boolean }) => (
@@ -126,7 +127,7 @@ export const MealSwitch = () => recipes.value.length === book.value.length ? nul
 export const Empty = ({ title, children }: { title: string; children: ComponentChildren }) => <div class="empty wrap"><h2>{title}</h2><div>{children}</div></div>;
 export const TabBar = ({ at }: { at: string }) => (
   <nav class="tabbar" aria-label="Main">
-    {([['home', 'home', 'Home'], ['all', 'search', 'Find'], ['kitchen', 'kitchen', 'At home'], ['plan', 'plan', 'Plan'], ['saved', 'heart', 'Favourites'], ['settings', 'settings', 'Settings']] as const).map(([to, icon, label]) =>
+    {([['home', 'home', 'Home'], ['all', 'search', 'Find'], ['healthy', 'leaf', 'Eat well'], ['kitchen', 'kitchen', 'At home'], ['plan', 'plan', 'Plan'], ['saved', 'heart', 'Favourites'], ['settings', 'settings', 'Settings']] as const).filter(([to]) => to !== 'healthy' || guide.value).map(([to, icon, label]) =>
       <button class={to === 'settings' ? 'only-wide' : ''} aria-current={at === to || (at === 'shopping' && to === 'plan') ? 'page' : undefined} onClick={() => go(to)}><Icon name={icon} />{label}</button>)}
   </nav>
 );

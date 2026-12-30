@@ -480,6 +480,15 @@ export function dishArt(r: Recipe): string {
   return out + pieces(top.length ? top : items(r), pool, base ? 0.62 : 0.8, base ? 4 : 5);
 }
 
+/** Shop products that the healthy eating page sets beside a recipe; null when there is no drawing of its own. */
+export function shopArt(name: string): string | null {
+  const glass = el(334, 88, 48, 48, SH) + el(328, 80, 48, 48, '#fff') + el(328, 80, 41, 41, '#ffab2e') + el(316, 68, 13, 9, '#ffd48a');
+  if (/cereal/i.test(name)) return V.bowl('#f6ebdd') + scatter(food(ball('#7a4526', '#4a2814', '#b07a52', 15), 30, 1, 1), 44, { ...round, r: 140 }, 4) + (/juice/i.test(name) ? glass : '');
+  if (/yoghurt/i.test(name)) return V.bowl('#f7bfcb') + swirl('rgba(255,255,255,.5)') + scatter(food(cluster, 13, 1, 1), 70, { cx: 160, cy: 240, r: 88 }, 5) + scatter(food(cube('#c98a3c', '#8a5a20', '#ecc07a', 24, 20), 24, 1, 1), 12, { cx: 160, cy: 240, r: 76 }, 3) + scatter(F.strawberries, 3, { cx: 265, cy: 145, r: 40 }, 4);
+  if (/pizza/i.test(name)) return V.plate() + el(204, 208, 150, 150, SH) + el(200, 200, 150, 150, '#d99a45') + el(200, 200, 130, 130, '#d9422b') + scatter(food(blob('#ffd873', '#fff0b8'), 34, 1, 1), 26, { ...round, r: 134 }, 4) + scatter(F.salami, 9, { ...round, r: 122 }, 6) + [22, 82, 142].map((a) => ln('M-148 0H148', 'rgba(90,40,10,.35)', 3, 200, 200, a)).join('');
+  return null;
+}
+
 /** One step: the tool that the action needs, with the ingredients that go in. */
 export function stepArt(r: Recipe, index: number): string {
   const s: Step = r.steps[index];

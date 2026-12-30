@@ -203,9 +203,9 @@ main > .small { padding-block: 36px 24px; max-width: none; }
 .cook .timers { padding: 4px 16px 6px; }
 .cook .art { background: var(--field); }
 #app > .timers { position: fixed; left: 16px; right: 16px; bottom: 86px; z-index: 9; }
-.tabbar { position: fixed; inset: auto 0 0; z-index: 10; background: var(--bg); border-top: var(--rule) solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px 10px; }
+.tabbar { position: fixed; inset: auto 0 0; z-index: 10; background: var(--bg); border-top: var(--rule) solid var(--line); display: grid; grid-auto-flow: column; grid-auto-columns: auto; padding: 6px 4px 10px; }
 .tabbar .only-wide { display: none; }
-.tabbar button { display: grid; justify-items: center; gap: 1px; font-size: 13px; font-weight: 700; color: var(--soft); min-height: 50px; }
+.tabbar button { display: grid; justify-items: center; gap: 1px; padding-inline: 2px; font-size: 12.5px; font-weight: 700; color: var(--soft); min-height: 50px; }
 .tabbar [aria-current] { color: var(--accent); }
 
 @media (min-width: 700px) {
@@ -364,8 +364,9 @@ main > .small { padding-block: 36px 24px; max-width: none; }
 .points li::before { content: counter(p); font: var(--display-weight) 44px/.8 var(--display); color: var(--accent); }
 .guide h3 { font-size: 28px; padding-bottom: 6px; }
 .versus { border-top: 1px solid var(--ink); padding: 20px 0 34px; }
-.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 8px; }
-.side { display: flex; flex-direction: column; gap: 10px; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); gap: 10px 16px; padding-top: 8px; }
+/* Both sides share their rows, so pictures, names and tables start at the same height. */
+.side { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 5; align-items: start; }
 .side .plate { margin: 0; }
 .verdict { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 .yes .verdict { color: var(--winner); }

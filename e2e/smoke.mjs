@@ -28,6 +28,7 @@ async function phone() {
   await page.locator('.shelf').first().locator('.card a').first().click(); await page.waitForSelector('.hero'); await page.waitForFunction(() => scrollY === 0, null, { timeout: 2000 });
   await page.click('[aria-label=Back]'); await page.waitForSelector('.idea'); await page.waitForTimeout(200);
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 40, 'keeps its place');
+  await page.click('.tabbar >> text=Eat well'); await page.waitForSelector('.versus');
   await page.click('.tabbar >> text=Find'); await page.waitForSelector('.count'); assert.equal(await page.textContent('.count b'), dinners);
   await page.click('.slide >> text=No tomatoes'); assert.equal(await page.textContent('.count b'), mild); await shot('p3-find');
   await page.click('.note'); assert.equal(await page.textContent('.count b'), dinners);
