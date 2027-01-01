@@ -124,6 +124,16 @@ export const countFilters = (f: Filters) =>
 /** Whether a recipe belongs to a meal; a few belong to two. */
 export const isFor = (r: Recipe, meal: Meal) => r.meal === meal || r.also?.meal === meal;
 
+/** Steps as they are shown: "Either …" and the "Or …" steps after it are one step with a choice. */
+export function stepGroups(steps: { title: string }[]): number[][] {
+  const out: number[][] = [];
+  steps.forEach((s, i) => {
+    const before = out.at(-1);
+    if (/^or\b/i.test(s.title) && before && /^either\b/i.test(steps[before[0]].title)) before.push(i); else out.push([i]);
+  });
+  return out;
+}
+
 /* ---------- groups and ideas ---------- */
 
 export interface Group { meal?: Meal; id: string; title: string; line: string; test: (r: Recipe) => boolean }

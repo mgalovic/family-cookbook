@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { artUrl, stepArt } from '../art';
-import { ingredientLine, levelLabel, scaleText } from '../logic';
+import { stepGroups, ingredientLine, levelLabel, scaleText } from '../logic';
 import { Dish, Heart, Icon, Portions, Sheet, Timers, timeText, Winner, Health } from '../parts';
 import { CommentBox, EditedNote } from './edit';
 import { PlanButton } from './plan';
@@ -24,9 +24,11 @@ function Ingredients({ r }: { r: Recipe }) {
 const setPortions = (r: Recipe) => (n: number) => { portions.value = { ...portions.value, [r.id]: n }; };
 const TimerButton = ({ r, i }: { r: Recipe; i: number }) => {
   const s = r.steps[i];
-  return s.timer_min ? <button class="timerbtn" onClick={() => startTimer(s.title, s.timer_min!)}>Start {s.timer_min} min timer</button> : null;
+  return s.timer_min ? <button class="timerbtn" onClick={() => startTimer(s.title.replace(/^(either|or) (.)/i, (_, _word, c: string) => c.toUpperCase()), s.timer_min!)}>Start {s.timer_min} min timer</button> : null;
 };
-const Method = ({ r }: { r: Recipe }) => <ol class="steps">{r.steps.map((s, i) => <li><div><p>{s.meanwhile && <b>Meanwhile: </b>}{scaleText(s.text, scaleOf(r))}</p><TimerButton r={r} i={i} /></div></li>)}</ol>;
+const Choice = ({ r, group }: { r: Recipe; group: number[] }) => <>{group.map((i) => <div class="option"><p><b>{r.steps[i].title}: </b>{scaleText(r.steps[i].text, scaleOf(r))}</p><TimerButton r={r} i={i} /></div>)}</>;
+const Method = ({ r }: { r: Recipe }) => <ol class="steps">{stepGroups(r.steps).map((g) => { const s = r.steps[g[0]]; return (
+  <li><div>{g.length > 1 ? <><p class="choose">Choose one</p><Choice r={r} group={g} /></> : <><p>{s.meanwhile && <b>Meanwhile: </b>}{scaleText(s.text, scaleOf(r))}</p><TimerButton r={r} i={g[0]} /></>}</div></li>); })}</ol>;
 const Notes = ({ r }: { r: Recipe }) => (
   <div class="notes">
     {r.tomato_note && <p class="tomato"><b>{r.tomato === 'split' ? 'White portion' : 'Without tomatoes'}</b>{r.tomato_note}</p>}
@@ -90,7 +92,7 @@ export function RecipeView({ r }: { r: Recipe }) {
 
 export function CookView({ r }: { r: Recipe }) {
   const track = useRef<HTMLDivElement>(null);
-  const page = cookPage.value, last = r.steps.length, k = scaleOf(r);
+  const page = cookPage.value, groups = stepGroups(r.steps), last = groups.length, k = scaleOf(r);
   const leave = () => goBack(r.id);
   const to = (n: number, smooth = true) => {
     if (n < 0) return;
@@ -122,12 +124,12 @@ export function CookView({ r }: { r: Recipe }) {
       <Timers />
       <div class="track" ref={track} tabIndex={0} onScroll={(e) => { const t = e.currentTarget; cookPage.value = Math.max(0, Math.min(last, Math.round(t.scrollLeft / t.clientWidth))); }}>
         <section class="page first"><div class="say"><h2>Get everything out</h2><Portions n={servesOf(r)} batch={r.meal === 'baking' ? r.serves : undefined} set={setPortions(r)} /><Ingredients r={r} /></div></section>
-        {r.steps.map((s, i) => <section class="page" key={i}>
+        {groups.map((g, n) => { const i = g[0], s = r.steps[i], several = g.length > 1; return <section class="page" key={i}>
           <div class="art"><img src={artUrl(`${r.id}/${i}/${r.edited ?? ''}`, () => stepArt(r, i))} alt="" /></div>
-          <div class="say"><h2>{s.title}</h2><p>{s.meanwhile && <b>Meanwhile: </b>}{scaleText(s.text, k)}</p>
+          <div class="say"><h2>{several ? 'Choose one' : s.title}</h2>{several ? <Choice r={r} group={g} /> : <><p>{s.meanwhile && <b>Meanwhile: </b>}{scaleText(s.text, k)}</p>
             <ul class="use">{s.uses.map((u) => r.ingredients.find((x) => x.id === u)).filter((x) => x !== undefined).map((x) => { const l = ingredientLine(x, k); return <li>{l.amount && <b>{l.amount} </b>}{l.name}</li>; })}</ul>
-            <TimerButton r={r} i={i} />{i === last - 1 && r.tomato_note && <p class="small">{r.tomato_note}</p>}</div>
-        </section>)}
+            <TimerButton r={r} i={i} /></>}{n === last - 1 && r.tomato_note && <p class="small">{r.tomato_note}</p>}</div>
+        </section>; })}
       </div>
       <div class="cook-nav"><button class="line" disabled={!page} onClick={() => to(page - 1)}>Back</button><button class="solid" onClick={() => to(page + 1)}>{page === 0 ? 'Start cooking' : page === last ? 'Done, enjoy' : 'Next'}</button></div>
     </div>

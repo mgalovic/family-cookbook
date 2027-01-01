@@ -224,5 +224,6 @@
 {"id":"cayenne","name":"Cayenne pepper","name_sk":"kajenské korenie","section":"Cupboard","pantry":true,"contains_tomato":false},
 {"id":"balsamic","name":"Balsamic vinegar","name_sk":"balzamikový ocot","section":"Cupboard","pantry":true,"contains_tomato":false},
 {"id":"single-cream","name":"Single cream","name_sk":"smotana na varenie","section":"Dairy and eggs","pantry":false,"contains_tomato":false},
-{"id":"fennel","name":"Fennel","name_sk":"fenikel","section":"Fruit and vegetables","pantry":false,"contains_tomato":false}
+{"id":"fennel","name":"Fennel","name_sk":"fenikel","section":"Fruit and vegetables","pantry":false,"contains_tomato":false},
+{"id":"bread-rolls","name":"White bread rolls","name_sk":"rožky","section":"Bread","pantry":false,"contains_tomato":false}
 ]
