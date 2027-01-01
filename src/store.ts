@@ -1,5 +1,5 @@
 import { batch, computed, effect, signal } from '@preact/signals';
-import { buildIndex, countFilters, matches, noFilters, sortRecipes, type Filters, type Index, type Sort } from './logic';
+import { buildIndex, countFilters, isFor, matches, noFilters, sortRecipes, type Filters, type Index, type Sort } from './logic';
 import { dayKey, shoppingItems, upcoming, type Dinner, type Plan } from './planning';
 import { settle, withEdits, saveEdit, newId, type Comments, type Draft, type Edits, type Version } from './edits';
 import type { Guide, Ingredient, Meal, Recipe } from './types';
@@ -54,7 +54,7 @@ export const activeCount = computed(() => countFilters(filters.value));
 /** Dinner or breakfast: which half of the book the pages show. */
 export const meal = saved<Meal>('meal', 'dinner');
 export const setMeal = (m: Meal) => { if (m !== meal.value) { filters.value = noFilters; meal.value = m; if (m === 'baking' && sort.value === 'healthy') sort.value = 'mixed'; } };
-export const book = computed(() => recipes.value.filter((r) => r.meal === meal.value));
+export const book = computed(() => recipes.value.filter((r) => isFor(r, meal.value)));
 export const mealNoun: Record<Meal, string> = { dinner: 'dinner', breakfast: 'breakfast', baking: 'bake' };
 export const noun = (n: number, m: Meal = meal.value) => `${n} ${mealNoun[m]}${n === 1 ? '' : 's'}`;
 const pass = (f: Filters) => book.value.filter((r) => matches(r, f, index.value));

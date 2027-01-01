@@ -1,4 +1,4 @@
-import { formatQty, mix, seasonOf, totalMinutes } from './logic';
+import { formatQty, isFor, mix, seasonOf, totalMinutes } from './logic';
 import type { Ingredient, Meal, Recipe } from './types';
 
 /* ---------- what is at home ---------- */
@@ -48,7 +48,7 @@ export function leftovers(plan: Plan, day: string, byId: ReadonlyMap<string, Rec
 
 /** Picks a quick, in-season dish for a day that differs from its neighbours. `turn` moves to the next choice. */
 export function suggest(recipes: Recipe[], plan: Plan, day: string, turn = 0, meal: Meal = 'dinner'): Recipe | undefined {
-  const all = recipes.filter((r) => r.meal === meal);
+  const all = recipes.filter((r) => isFor(r, meal));
   const near = [-3, -2, -1, 1, 2, 3].map((n) => plan[addDays(day, n)]?.id);
   // A breakfast may come back after a few days, a dinner is planned once.
   const taken = new Set(meal === 'dinner' ? Object.values(plan).map((d) => d.id) : near);

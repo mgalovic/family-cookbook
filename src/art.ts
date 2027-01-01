@@ -359,6 +359,8 @@ const little = (x: number, y: number, r: number, c: string) => el(x + 4, y + 6, 
 const riceSide = (r: Recipe, c: string, bowl = false) => (bowl ? V.bowl('#fffdf6') : V.plate()) + el(142, 172, 98, 100, '#efeadd', 20) + scatter(F.rice, 150, { cx: 138, cy: 168, r: 98 }, 4)
   + pa('M-20-118Q46-136 92-84 136-22 112 48 74 112 4 116-58 112-86 74-40 58-26 8-10-34-34-70-44-104-20-118Z', c, 208, 210) + pieces(items(r, ['rice', 'yoghurt', 'oil', 'onion', 'cucumber']), { cx: 240, cy: 226, r: 94 }, 0.7, 5);
 const glazed = '#a35a22';
+/** Bread fried in egg: golden, with darker patches. */
+const eggy = (spots: number[][]) => spots.map(([x, y, a]) => bread('#f4b93f', '#b3701f', '#d98f2b')(x, y, a) + `<g ${at(x, y, a)}>${el(-12, -12, 13, 7, '#ffdb80')}${el(14, 12, 10, 6, '#ffdb80')}</g>`).join('');
 /** Flammkuchen on a board, with a pale cream base. */
 const flamm = (more: string) => V.board() + box(204, 206, 320, 232, 34, SH) + box(200, 198, 320, 232, 34, '#d99a45') + box(200, 198, 292, 204, 26, '#fff7e8') + `<g transform="translate(200 198) scale(1.12 .82) translate(-200 -198)">${more}</g>`;
 const on = (id: string, n: number, sd: number) => scatter(F[id], n, { cx: 200, cy: 198, r: 124 }, sd);
@@ -376,6 +378,7 @@ Object.assign(MADE, {
   'rice-nakyp': () => crust('#fff1cf', '#f2c873', 12) + wide(F['milk-rice'], 150, 4) + wide(F.apricots, 14, 3) + scatter(F['icing-sugar'], 70, OVAL, 5),
   zemlovka: () => V.dish('#fbe7b8') + [0, 1, 2].flatMap((j) => [0, 1, 2, 3].map((i) => `<g transform="translate(${86 + i * 76} ${122 + j * 76}) scale(.72)">${zopfSlice(0, 0, j % 2 ? 12 : -10)}</g>`)).join('') + wide(F.apple, 10, 3) + wide(F.raisins, 14, 8) + scatter(F['cinnamon-sugar'], 80, OVAL, 5),
   'salmon-tray': () => trayOf(() => '') + wide(F['oven-potatoes'], 17, 4) + wide(F.courgette, 8, 3) + wide(F.pepper, 8, 8) + [[120, 165, 8], [245, 150, -12], [200, 252, 10]].map(([x, y, a]) => F.salmon.draw(x, y, a)).join('') + lemon(318, 262, 0),
+  'eggy-bread': () => V.plate() + eggy([[128, 148, -12], [225, 158, 9], [170, 250, -4]]) + little(296, 268, 36, '#cf3f26'),
   'salmon-wraps': () => V.plate() + wrapsOf('#ff9a74') + scatter(F.rocket, 4, { cx: 302, cy: 116, r: 44 }, 5) + scatter(F.cucumber, 3, { cx: 120, cy: 118, r: 26 }, 4),
   'fish-finger-wraps': () => V.plate() + wrapsOf('#eda63c', 2) + finger(150, 118, -12) + finger(238, 104, -8) + scatter(F.sweetcorn, 12, { cx: 300, cy: 175, r: 36 }, 4) + scatter(F.lettuce, 2, { cx: 285, cy: 300, r: 30 }, 2),
   'hoisin-wraps': () => V.plate() + wrapsOf('#8a4322') + scatter(F.cucumber, 4, { cx: 300, cy: 118, r: 42 }, 4) + scatter(F['spring-onion'], 14, { cx: 200, cy: 210, r: 100 }, 6),
@@ -501,6 +504,8 @@ export function stepArt(r: Recipe, index: number): string {
   if (r.id === 'pancakes' && s.picture === 'fry') return V.pan() + disc('#f8d582', '#c98a35', '#e0a44a', 124)(190, 190, 1);
   if (r.id === 'pancakes' && s.picture === 'spread') return dishArt(r);
   if (/^flammkuchen-/.test(r.id) && s.picture === 'spread') return flamm(pieces(list(s.uses.filter((i) => !/dough|cream|fraiche/.test(i))), { cx: 200, cy: 198, r: 118 }, 0.8));
+  if (r.id === 'eggy-bread' && s.picture === 'fry') return V.pan() + eggy([[140, 150, -10], [238, 160, 8], [185, 250, -3]]);
+  if (r.id === 'eggy-bread' && s.picture === 'soak') return V.dish('#ffe08a') + swirl('rgba(255,255,255,.45)') + F.bread.draw(140, 200, -8) + bread('#ffd873', '#c98a35', '#f0b23c')(258, 205, 8);
   const early = r.meal === 'breakfast';
   const wet = early ? creamy(r) : sauce(s.picture === 'toss' ? [...before, ...s.uses] : s.uses.length ? s.uses : before);
   const dry = now.filter((i) => !STRANDS[i.id]);

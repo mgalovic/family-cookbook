@@ -17,7 +17,7 @@ async function open(width, height, options = {}) {
   const shot = async (name) => { await page.waitForTimeout(450); if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`); };
   return { page, shot };
 }
-const all = JSON.parse(readFileSync('public/data/recipes.json', 'utf8')), book = (all.recipes ?? all).filter((r) => r.meal !== 'breakfast' && r.meal !== 'baking');
+const all = JSON.parse(readFileSync('public/data/recipes.json', 'utf8')), book = (all.recipes ?? all).filter((r) => r.meal === 'dinner');
 const dinners = String(book.length), mild = String(book.filter((r) => r.tomato === 'none').length);
 async function phone() {
   const { page, shot } = await open(390, 800, { hasTouch: true, isMobile: true });
@@ -69,7 +69,7 @@ async function planning() {
 async function mornings() {
   const { page, shot } = await open(390, 800, { hasTouch: true, isMobile: true });
   await page.goto(url); await page.waitForSelector('.idea'); await page.click('.meal >> text=Breakfast'); await page.waitForSelector('text=An idea for the morning'); await shot('b1-home');
-  await page.click('.tabbar >> text=Find'); assert.equal(await page.textContent('.count b'), '33'); await page.click('.slide >> text=Fruit'); assert.ok(+(await page.textContent('.count b')) < 33); await shot('b2-find');
+  await page.click('.tabbar >> text=Find'); assert.equal(await page.textContent('.count b'), '34'); await page.click('.slide >> text=Fruit'); assert.ok(+(await page.textContent('.count b')) < 34); await shot('b2-find');
   await page.reload(); await page.waitForSelector('.count'); assert.match(await page.textContent('.count'), /breakfast/);
   await page.goto(url + '#chia-mango'); await page.waitForSelector('.hero'); assert.match(await page.textContent('.hero'), /overnight/); await shot('b3-recipe');
   await page.click('text=Plan this breakfast'); await page.click('.day-row >> nth=1'); await page.waitForSelector('text=Planned: Tomorrow');

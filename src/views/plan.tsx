@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
-import { fold, mix, seasonOf } from '../logic';
+import { fold, isFor, mix, seasonOf } from '../logic';
 import { copy, Dish, Empty, Health, Icon, Portions, Sheet, timeText } from '../parts';
 import { addDays, dayDate, dayName, daysFrom, fillWeek, fromKey, isWeekend, leftovers, listText, repeat, sections, suggest, type Item, type Plan } from '../planning';
-import { buyAnyway, byId, changePlans, favourites, flip, go, inBasket, mealNoun, noun, ownItems, planBefore, planned, plans, portions, recipes, setPlanned, shopping, shoppingDone, today, undoPlans } from '../store';
+import { buyAnyway, byId, changePlans, favourites, flip, go, inBasket, meal, mealNoun, noun, ownItems, planBefore, planned, plans, portions, recipes, setPlanned, shopping, shoppingDone, today, undoPlans } from '../store';
 import type { Meal, Recipe } from '../types';
 
 const Tabs = ({ at }: { at: 'plan' | 'shopping' }) => {
@@ -17,11 +17,11 @@ const when = (m: Meal) => ({ dinner: 'evening', breakfast: 'morning', baking: 'd
 function PickSheet({ slot, close }: { slot: Slot | null; close: () => void }) {
   const [q, setQ] = useState('');
   const words = fold(q).split(/\s+/).filter(Boolean), season = seasonOf(fromKey(slot?.day ?? today.value));
-  const all = recipes.value.filter((r) => r.meal === slot?.meal);
+  const all = recipes.value.filter((r) => slot && isFor(r, slot.meal));
   const liked = favourites.value.map((id) => all.find((r) => r.id === id)).filter((r) => r !== undefined);
   const rest = mix(all.filter((r) => !favourites.value.includes(r.id)));
   const list = [...liked, ...rest.filter((r) => r.seasons.includes(season)), ...rest.filter((r) => !r.seasons.includes(season))]
-    .filter((r) => { const t = fold(`${r.title} ${r.category} ${r.ingredients.map((i) => i.name).join(' ')}`); return words.every((w) => t.includes(w)); });
+    .filter((r) => { const t = fold(`${r.title} ${r.subtitle ?? ''} ${r.category} ${r.ingredients.map((i) => i.name).join(' ')}`); return words.every((w) => t.includes(w)); });
   const shut = () => { setQ(''); close(); };
   return (
     <Sheet open={slot !== null} onClose={shut} title={slot ? `${dayName(slot.day, today.value)}, ${slot.meal}` : ''}>
@@ -73,10 +73,14 @@ export function PlanView() {
 /** "Plan this dinner" on a recipe, with the next two weeks to choose from. */
 export function PlanButton({ r, serves }: { r: Recipe; serves: number }) {
   const [open, setOpen] = useState(false);
-  const m = r.meal, plan = planned[m].value, on = Object.keys(plan).find((k) => plan[k].id === r.id);
+  const [chosen, choose] = useState<Meal>();
+  const both = r.also ? [r.meal, r.also.meal] : [r.meal];
+  const m = chosen ?? (isFor(r, meal.value) ? meal.value : r.meal), plan = planned[m].value;
+  const on = both.flatMap((x) => Object.keys(planned[x].value).filter((k) => planned[x].value[k].id === r.id)).sort()[0];
   return <>
-    <button class="line" onClick={() => setOpen(true)}><Icon name={on ? 'check' : 'plan'} />{on ? `Planned: ${dayName(on, today.value)}` : `Plan this ${mealNoun[m]}`}</button>
+    <button class="line" onClick={() => setOpen(true)}><Icon name={on ? 'check' : 'plan'} />{on ? `Planned: ${dayName(on, today.value)}` : both.length > 1 ? 'Plan this dish' : `Plan this ${mealNoun[m]}`}</button>
     <Sheet open={open} onClose={() => setOpen(false)} title={`Which ${when(m)}?`}>
+      {both.length > 1 && <div class="chips" role="group" aria-label="Meal">{both.map((x) => <button aria-pressed={x === m} onClick={() => choose(x)}>{x === 'dinner' ? 'Dinner' : x === 'breakfast' ? 'Breakfast' : 'Baking'}</button>)}</div>}
       <ul class="rows">{daysFrom(today.value, 14).map((k) => { const there = byId.value.get(plan[k]?.id ?? ''), same = there?.id === r.id; return (
         <li key={k}><button class="row day-row" onClick={() => { setPlanned(m, k, same ? null : { id: r.id, serves }); if (!same) setOpen(false); }}><span><b>{dayName(k, today.value)}, {dayDate(k)}</b><small>{same ? `This ${mealNoun[m]}, tap to remove` : there ? `Replaces ${there.title}` : 'Free'}</small></span>{same && <Icon name="check" />}</button></li>); })}</ul>
     </Sheet>

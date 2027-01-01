@@ -71,7 +71,7 @@ export const levelLabel: Record<HealthLevel, string> = {
 export type Index = Map<string, string>;
 export function buildIndex(recipes: Recipe[], ingredients: Map<string, Ingredient>): Index {
   return new Map(recipes.map((r) => [r.id, fold([
-    r.title, r.subtitle ?? '', r.category, ...r.tags, ...r.diet, ...(r.seasons.length < 4 ? r.seasons : []),
+    r.title, r.subtitle ?? '', r.category, r.also?.category ?? '', ...r.tags, ...r.diet, ...(r.seasons.length < 4 ? r.seasons : []),
     ...r.ingredients.flatMap((i) => [i.name, ingredients.get(i.id)?.name_sk ?? '']),
   ].join(' '))]));
 }
@@ -121,6 +121,9 @@ export const countFilters = (f: Filters) =>
   [f.maxTotal, f.maxWork, f.season, f.diet, f.health, f.maxKcal, f.difficulty, f.mess].filter((x) => x !== null).length
   + f.tags.length + f.include.length + f.exclude.length + (f.noTomato ? 1 : 0);
 
+/** Whether a recipe belongs to a meal; a few belong to two. */
+export const isFor = (r: Recipe, meal: Meal) => r.meal === meal || r.also?.meal === meal;
+
 /* ---------- groups and ideas ---------- */
 
 export interface Group { meal?: Meal; id: string; title: string; line: string; test: (r: Recipe) => boolean }
@@ -157,7 +160,7 @@ export const groups: Group[] = [
 const mealOf = (g: Group): Meal => g.meal ?? 'dinner';
 /** The dishes of a group; for Asian dishes and bakes the home-made ones come before the ready-made. */
 export const inGroup = (g: Group, recipes: Recipe[]) => {
-  const list = recipes.filter((r) => r.meal === mealOf(g) && g.test(r));
+  const list = recipes.filter((r) => isFor(r, mealOf(g)) && g.test(r));
   return ['asian', 'bakes'].includes(g.id) ? list.sort((a, b) => Number(b.health.score >= 50) - Number(a.health.score >= 50)) : list;
 };
 export const groupsFor = (meal: Meal, recipes: Recipe[]) => groups.filter((g) => mealOf(g) === meal && inGroup(g, recipes).length > 1);
@@ -167,7 +170,7 @@ export const seasonOf = (d: Date): Season => (['winter', 'spring', 'summer', 'au
 /** A weekday idea for the date; `turn` moves on to the next one without repeats. */
 export function ideaFor(recipes: Recipe[], d: Date, turn: number, meal: Meal = 'dinner'): Recipe | undefined {
   const kind = [0, 6].includes(d.getDay()) ? 'weekend' : 'weekday';
-  const pool = recipes.filter((r) => r.meal === meal && r.seasons.includes(seasonOf(d)) && (meal === 'baking' || totalMinutes(r) <= 25) && (meal !== 'breakfast' || r.tags.includes(kind)));
+  const pool = recipes.filter((r) => isFor(r, meal) && r.seasons.includes(seasonOf(d)) && (meal === 'baking' || totalMinutes(r) <= 25) && (meal !== 'breakfast' || r.tags.includes(kind)));
   if (!pool.length) return undefined;
   const day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
   let step = 37;

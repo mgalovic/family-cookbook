@@ -25,6 +25,8 @@ export interface Recipe {
   nutrition: Nutrition;
   health: { score: number; level: HealthLevel; colour: string; winner: boolean; reasons: string[]; parts: Record<string, number> };
   steamer?: Steamer | null;
+  /** A second meal under which the same recipe is listed. */
+  also?: { meal: Meal; category: string } | null;
   /** Set when the family's own version is shown. */
   edited?: string;
   swaps: string[]; source: string; tested: boolean;
